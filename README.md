@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="data/branding/channex-icon.png" width="128" height="128" alt="Channex app icon">
+</p>
+
 # Channex
 
 A native desktop app for browsing chan-style imageboards: 4chan, 8kun,
