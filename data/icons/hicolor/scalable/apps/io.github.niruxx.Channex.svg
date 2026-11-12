@@ -1,11 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Channex</title>
+  <desc>Overlapping imageboard cards on a violet tile, with a mint image and reply lines.</desc>
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6ee7c9"/>
-      <stop offset="1" stop-color="#8b5cf6"/>
+    <linearGradient id="tile" x1="16" y1="10" x2="112" y2="114" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#393064"/>
+      <stop offset="0.55" stop-color="#55418b"/>
+      <stop offset="1" stop-color="#8261be"/>
+    </linearGradient>
+    <linearGradient id="back" x1="42" y1="28" x2="103" y2="80" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c4b5f3"/>
+      <stop offset="1" stop-color="#9277d0"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="28" y1="42" x2="91" y2="98" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f4fff9"/>
+      <stop offset="1" stop-color="#c4eee2"/>
+    </linearGradient>
+    <linearGradient id="image" x1="31" y1="50" x2="60" y2="83" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#63d7bd"/>
+      <stop offset="1" stop-color="#29a68f"/>
     </linearGradient>
   </defs>
-  <rect width="128" height="128" rx="28" fill="#14171c"/>
-  <rect x="18" y="18" width="92" height="92" rx="18" fill="url(#g)" opacity="0.9"/>
-  <text x="64" y="80" font-family="sans-serif" font-size="52" font-weight="700" text-anchor="middle" fill="#0c0e11">Cx</text>
+  <!-- Inset silhouette and lower edge match the companion Orbits app. -->
+  <rect x="8" y="14" width="112" height="104" rx="22" fill="#211a38" opacity="0.35"/>
+  <rect x="8" y="10" width="112" height="104" rx="22" fill="url(#tile)"/>
+  <path d="M30 11h68a21 21 0 0 1 20 15" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="2" stroke-linecap="round"/>
+  <!-- A second card suggests a board of images and conversations. -->
+  <g transform="rotate(10 74 57)">
+    <rect x="41" y="29" width="64" height="58" rx="10" fill="#201a3d" opacity="0.22"/>
+    <rect x="41" y="25" width="64" height="58" rx="10" fill="url(#back)"/>
+    <path d="M51 35h44" stroke="#eee6ff" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- Main card: a picture, post text, and a small reply tail. -->
+  <path d="M31 43h53a10 10 0 0 1 10 10v35a10 10 0 0 1-10 10H52l-14 10v-10h-7a10 10 0 0 1-10-10V53a10 10 0 0 1 10-10Z" fill="#201a3d" opacity="0.24"/>
+  <path d="M31 39h53a10 10 0 0 1 10 10v35a10 10 0 0 1-10 10H52l-14 10V94h-7a10 10 0 0 1-10-10V49a10 10 0 0 1 10-10Z" fill="url(#paper)"/>
+  <rect x="29" y="49" width="31" height="35" rx="5" fill="url(#image)"/>
+  <circle cx="50" cy="58" r="4" fill="#e0fff0"/>
+  <path d="m29 77 10-13 9 10 5-6 7 9v2a5 5 0 0 1-5 5H34a5 5 0 0 1-5-5Z" fill="#157d70"/>
+  <path d="M69 54h15M69 63h15M69 72h10" fill="none" stroke="#658d86" stroke-width="4" stroke-linecap="round"/>
 </svg>
