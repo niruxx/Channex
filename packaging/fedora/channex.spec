@@ -16,7 +16,8 @@ BuildRequires:  pkgconfig(gtk4) >= 4.18
 BuildRequires:  pkgconfig(libadwaita-1) >= 1.8
 BuildRequires:  blueprint-compiler
 BuildRequires:  desktop-file-utils
-BuildRequires:  libappstream-glib
+BuildRequires:  glib2-devel
+BuildRequires:  make
 
 Requires:       gtk4 >= 4.18
 Requires:       libadwaita >= 1.8
@@ -36,22 +37,22 @@ previews, bookmarks, downloads, a media viewer, and classic skins.
 %autosetup
 
 %build
-cargo build --release --locked
+cargo build --release --frozen
 
 %install
 install -Dm755 target/release/channex %{buildroot}%{_bindir}/channex
 install -Dm644 data/%{appid}.desktop %{buildroot}%{_datadir}/applications/%{appid}.desktop
-install -Dm644 data/%{appid}.metainfo.xml %{buildroot}%{_metainfodir}/%{appid}.metainfo.xml
+install -Dm644 data/%{appid}.metainfo.xml %{buildroot}%{_datadir}/metainfo/%{appid}.metainfo.xml
 install -Dm644 data/icons/hicolor/scalable/apps/%{appid}.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/%{appid}.svg
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{appid}.desktop
-cargo test --release --locked
+cargo test --release --frozen
 
 %files
 %{_bindir}/channex
 %{_datadir}/applications/%{appid}.desktop
-%{_metainfodir}/%{appid}.metainfo.xml
+%{_datadir}/metainfo/%{appid}.metainfo.xml
 %{_datadir}/icons/hicolor/scalable/apps/%{appid}.svg
 
 %changelog

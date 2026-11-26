@@ -19,7 +19,7 @@ jobs:
     container: archlinux:latest
     steps:
       - name: Install build tools
-        run: pacman -Syu --noconfirm --needed base-devel git rust gtk4 libadwaita blueprint-compiler cmake
+        run: pacman -Syu --noconfirm --needed base-devel git rust gtk4 libadwaita blueprint-compiler cmake desktop-file-utils
       - uses: actions/checkout@v4
       - name: Build with makepkg
         # makepkg refuses to run as root.
@@ -27,15 +27,20 @@ jobs:
           useradd -m builder
           chown -R builder "$GITHUB_WORKSPACE"
           su builder -c "cd '$GITHUB_WORKSPACE/packaging/arch' && makepkg --noconfirm"
+      - name: Install and verify package
+        run: |
+          pacman -U --noconfirm packaging/arch/channex-[0-9]*.pkg.tar.zst
+          channex --help
       - uses: actions/upload-artifact@v4
         with:
+          if-no-files-found: error
           name: arch-package
-          path: packaging/arch/channex-[0-9]*.pkg.tar.zst
+          path: packaging/arch/channex-*.pkg.tar.zst
       - name: Attach to release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: packaging/arch/channex-[0-9]*.pkg.tar.zst
+          files: packaging/arch/channex-*.pkg.tar.zst
 
   deb:
     name: Debian package
@@ -46,13 +51,17 @@ jobs:
       - name: Install build tools
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends build-essential pkg-config cmake curl ca-certificates git \
-            libgtk-4-dev libadwaita-1-dev blueprint-compiler
+          apt-get install -y --no-install-recommends build-essential dpkg-dev debhelper cargo rustc pkgconf cmake ca-certificates git \
+            libglib2.0-bin libgtk-4-dev libadwaita-1-dev blueprint-compiler desktop-file-utils
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
       - run: packaging/debian/build-deb.sh
+      - name: Install and verify package
+        run: |
+          apt-get install -y --no-install-recommends ./dist/channex_[0-9]*.deb
+          channex --help
       - uses: actions/upload-artifact@v4
         with:
+          if-no-files-found: error
           name: deb-package
           path: dist/*.deb
       - name: Attach to release
@@ -67,11 +76,16 @@ jobs:
     container: fedora:43
     steps:
       - name: Install build tools
-        run: dnf install -y rpm-build cargo rust gcc cmake git tar gzip gtk4-devel libadwaita-devel blueprint-compiler desktop-file-utils libappstream-glib
+        run: dnf install -y rpm-build cargo rust gcc cmake git tar gzip make glib2-devel gtk4-devel libadwaita-devel blueprint-compiler desktop-file-utils
       - uses: actions/checkout@v4
       - run: packaging/fedora/build-rpm.sh
+      - name: Install and verify package
+        run: |
+          dnf install -y --setopt=install_weak_deps=False ./dist/channex-*.fc43.x86_64.rpm
+          channex --help
       - uses: actions/upload-artifact@v4
         with:
+          if-no-files-found: error
           name: rpm-package
           path: dist/*.rpm
       - name: Attach to release
