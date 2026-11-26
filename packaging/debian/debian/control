@@ -1,0 +1,25 @@
+Source: channex
+Section: net
+Priority: optional
+Maintainer: niruxxdaboi <perezkyle6@gmail.com>
+Build-Depends: debhelper-compat (= 13),
+ cargo,
+ rustc,
+ cmake,
+ pkgconf,
+ blueprint-compiler,
+ libglib2.0-bin,
+ libgtk-4-dev (>= 4.18),
+ libadwaita-1-dev (>= 1.8),
+ desktop-file-utils
+Rules-Requires-Root: no
+Homepage: https://github.com/niruxx/Channex
+
+Package: channex
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, libgtk-4-1 (>= 4.18), libadwaita-1-0 (>= 1.8)
+Recommends: gstreamer1.0-plugins-good, gstreamer1.0-libav
+Description: Native GTK/libadwaita viewer for chan-style imageboards
+ Browse 4chan, 8kun, Lainchan and other 4chan-API-compatible or LynxChan
+ imageboards with catalogs, threads, bookmarks, downloads, a media viewer,
+ and classic skins.

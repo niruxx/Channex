@@ -62,16 +62,16 @@ Linux is the main platform. Windows support is planned (see
 
 ## Installing
 
-Each [GitHub release](https://github.com/niruxx/Channex/releases) has
-packages for Arch, Debian/Ubuntu, Fedora, an AppImage and a Flatpak
-bundle. Channex needs GTK 4.18+ and libadwaita 1.8+: Arch, Fedora 43+,
-Ubuntu 25.10+, Debian testing/unstable (not Debian 13), or any distro via
-the Flatpak.
+The release workflow builds Arch, Debian, Fedora, AppImage, and Flatpak
+packages for [GitHub Releases](https://github.com/niruxx/Channex/releases).
+Channex needs GTK 4.18+ and libadwaita 1.8+. The native packages target
+Arch, Debian testing, and Fedora 43+. Ubuntu users can build the Debian
+package on a release with those libraries or install the Flatpak.
 
 | Distro | Install |
 |---|---|
 | Arch | `sudo pacman -U channex-0.2.0-1-x86_64.pkg.tar.zst` |
-| Debian / Ubuntu | `sudo apt install ./channex_0.2.0-1_amd64.deb` |
+| Debian | `sudo apt install ./channex_0.2.0-1_amd64.deb` |
 | Fedora | `sudo dnf install ./channex-0.2.0-1.fc43.x86_64.rpm` |
 | AppImage | `chmod +x Channex-0.2.0-x86_64.AppImage && ./Channex-0.2.0-x86_64.AppImage` |
 
@@ -83,11 +83,15 @@ plugins.
 | Package | Command | Needs |
 |---|---|---|
 | Arch | `cd packaging/arch && makepkg -si` | base-devel |
-| Debian | `packaging/debian/build-deb.sh` | only `ar` and `tar` |
-| Fedora | `packaging/fedora/build-rpm.sh` | rpm-build, on Fedora 43+ |
+| Debian | `packaging/debian/build-deb.sh` | `build-essential dpkg-dev debhelper cargo rustc pkgconf cmake ca-certificates libglib2.0-bin libgtk-4-dev libadwaita-1-dev blueprint-compiler desktop-file-utils` |
+| Fedora | `packaging/fedora/build-rpm.sh` | `rpm-build cargo rust gcc cmake make tar gzip glib2-devel gtk4-devel libadwaita-devel blueprint-compiler desktop-file-utils` on Fedora 43+ |
 | AppImage | `packaging/appimage/build-appimage.sh` | downloads linuxdeploy |
 
-All write to `dist/` (Arch to `packaging/arch/`).
+The Debian and Fedora scripts write to `dist/`. Fedora also produces a
+source RPM with the locked Cargo dependencies bundled for offline rebuilds.
+Arch writes to `packaging/arch/`. Build on the target distribution so the
+package picks up that distribution’s system libraries. The release workflow
+produces x86-64 binaries.
 
 ## Building
 
@@ -121,7 +125,7 @@ flatpak-builder --user --install --force-clean packaging/flatpak/build-dir \
 ### Releases
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds the
-Arch package and the Flatpak bundle and attaches them to the release.
+Arch, Debian, Fedora, AppImage, and Flatpak artifacts and attaches them to the release.
 
 ## Development
 

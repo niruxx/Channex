@@ -9,12 +9,12 @@ pkgdesc="Native GTK/libadwaita viewer for chan-style imageboards"
 arch=('x86_64' 'aarch64')
 url="https://github.com/niruxx/Channex"
 license=('LicenseRef-unknown')
-depends=('gtk4' 'libadwaita' 'glib2' 'cairo' 'pango' 'gdk-pixbuf2' 'graphene' 'gcc-libs' 'glibc')
+depends=('gtk4>=1:4.18' 'libadwaita>=1:1.8' 'glib2' 'cairo' 'pango' 'gdk-pixbuf2' 'graphene' 'gcc-libs' 'glibc')
 # Video and GIF playback in the media viewer.
 optdepends=('gst-plugins-good: play webm videos and GIFs'
             'gst-libav: play mp4 videos')
 # cmake: builds aws-lc, the TLS crypto library.
-makedepends=('cargo' 'blueprint-compiler' 'cmake')
+makedepends=('cargo' 'blueprint-compiler' 'cmake' 'desktop-file-utils')
 # makepkg's LTO flags turn the bundled C crypto library (aws-lc) into
 # LTO bitcode that the Rust linker can't resolve.
 options=('!lto')
@@ -25,6 +25,12 @@ _srcroot="$(realpath "$startdir/../..")"
 _appid=io.github.niruxx.Channex
 
 prepare() {
+  local cargo_version
+  cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$_srcroot/Cargo.toml" | head -n1)
+  if [[ $pkgver != "$cargo_version" ]]; then
+    error "PKGBUILD version $pkgver does not match Cargo version $cargo_version"
+    return 1
+  fi
   export RUSTUP_TOOLCHAIN=stable
   cargo fetch --locked --manifest-path "$_srcroot/Cargo.toml" \
     --target "$(rustc -vV | sed -n 's/host: //p')"
@@ -38,6 +44,7 @@ build() {
 }
 
 check() {
+  desktop-file-validate "$_srcroot/data/$_appid.desktop"
   export RUSTUP_TOOLCHAIN=stable
   export CARGO_TARGET_DIR="$srcdir/target"
   cargo test --frozen --release --manifest-path "$_srcroot/Cargo.toml"

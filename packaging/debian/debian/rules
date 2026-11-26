@@ -1,0 +1,23 @@
+#!/usr/bin/make -f
+
+export CARGO_TARGET_DIR = $(CURDIR)/target
+appid = io.github.niruxx.Channex
+
+%:
+	dh $@ --buildsystem=none
+
+override_dh_auto_build:
+	cargo build --release --frozen
+
+override_dh_auto_test:
+	cargo test --release --frozen
+	desktop-file-validate data/$(appid).desktop
+
+override_dh_auto_install:
+	install -Dm755 target/release/channex debian/channex/usr/bin/channex
+	install -Dm644 data/$(appid).desktop debian/channex/usr/share/applications/$(appid).desktop
+	install -Dm644 data/$(appid).metainfo.xml debian/channex/usr/share/metainfo/$(appid).metainfo.xml
+	install -Dm644 data/icons/hicolor/scalable/apps/$(appid).svg debian/channex/usr/share/icons/hicolor/scalable/apps/$(appid).svg
+
+override_dh_auto_clean:
+	cargo clean

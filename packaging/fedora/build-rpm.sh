@@ -1,29 +1,30 @@
 #!/bin/sh
-# Builds dist/channex-<version>-1.<dist>.<arch>.rpm from the working tree
-# with rpmbuild (Fedora: `sudo dnf install rpm-build`; Arch: rpm-tools).
-# Run it on Fedora 43+ so the package matches that system's libraries.
 set -eu
 
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/Cargo.toml" | head -n1)
-TOP=$(mktemp -d)
-trap 'rm -rf "$TOP"' EXIT
-mkdir -p "$TOP/SOURCES" "$TOP/SPECS"
+root=$(cd "$(dirname "$0")/../.." && pwd)
+version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$root/Cargo.toml" | head -n1)
+spec=$root/packaging/fedora/channex.spec
+spec_version=$(rpmspec -q --srpm --qf '%{version}\n' "$spec")
+if [ "$version" != "$spec_version" ]; then
+  echo "RPM spec version $spec_version does not match Cargo version $version" >&2
+  exit 1
+fi
 
-# Source tarball from the working tree (so uncommitted changes count),
-# without build output.
-tar -czf "$TOP/SOURCES/channex-$VERSION.tar.gz" \
-  --exclude=./target --exclude=./build --exclude=./dist --exclude=./.git \
-  --exclude=./packaging/arch/src --exclude=./packaging/arch/pkg \
-  --transform "s|^\.|channex-$VERSION|" -C "$ROOT" .
-cp "$ROOT/packaging/fedora/channex.spec" "$TOP/SPECS/"
+top=$(mktemp -d)
+trap 'rm -rf "$top"' EXIT
+source=$top/channex-$version
+mkdir -p "$top/SOURCES" "$source/.cargo"
+cp -R "$root/Cargo.toml" "$root/Cargo.lock" "$root/build.rs" \
+  "$root/src" "$root/data" "$root/tests" "$source/"
+(
+  cd "$source"
+  cargo vendor --locked > .cargo/config.toml
+)
+tar -czf "$top/SOURCES/channex-$version.tar.gz" -C "$top" "channex-$version"
 
-# Outside Fedora/RHEL (e.g. Arch with rpm-tools) the RPM database is
-# empty, so the BuildRequires can't be checked; the system's own GTK and
-# libadwaita are used instead.
-NODEPS=
-[ -f /etc/redhat-release ] || NODEPS=--nodeps
-rpmbuild --define "_topdir $TOP" $NODEPS -bb "$TOP/SPECS/channex.spec"
-mkdir -p "$ROOT/dist"
-cp "$TOP"/RPMS/*/channex-*.rpm "$ROOT/dist/"
-ls "$ROOT"/dist/channex-*.rpm
+rpmbuild --define "_topdir $top" -ba "$spec"
+mkdir -p "$root/dist"
+for package in "$top"/RPMS/*/channex-*.rpm "$top"/SRPMS/channex-*.src.rpm; do
+  rpm -qpl "$package"
+  install -m644 "$package" "$root/dist/"
+done
