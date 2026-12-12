@@ -8,7 +8,7 @@ use std::cell::{OnceCell, RefCell};
 
 use adw::prelude::*;
 use adw::subclass::prelude::*;
-use channex::data::model::Board;
+use channex::data::model::{Board, Post, Schema};
 use channex::data::store::LoadOutcome;
 use gtk::{gio, glib};
 
@@ -45,6 +45,16 @@ mod imp {
         #[template_child]
         pub boards_empty: TemplateChild<gtk::Label>,
         #[template_child]
+        pub tag_section: TemplateChild<gtk::Box>,
+        #[template_child]
+        pub tag_count: TemplateChild<gtk::Label>,
+        #[template_child]
+        pub add_tag_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub tag_list: TemplateChild<gtk::ListBox>,
+        #[template_child]
+        pub tags_empty: TemplateChild<gtk::Label>,
+        #[template_child]
         pub nav_view: TemplateChild<adw::NavigationView>,
         #[template_child]
         pub main_overlay: TemplateChild<gtk::Overlay>,
@@ -57,6 +67,7 @@ mod imp {
         pub site_id: RefCell<String>,
         /// Boards currently listed, in row order.
         pub boards: RefCell<Vec<Board>>,
+        pub booru_tags: RefCell<Vec<String>>,
         /// What's open in the content pane, to restore selection.
         pub current_board: RefCell<Option<String>>,
     }
@@ -352,6 +363,28 @@ impl ChannexWindow {
             }
         ));
 
+        imp.tag_list.connect_row_activated(glib::clone!(
+            #[weak(rename_to = win)]
+            self,
+            move |_, row| {
+                let index = row.index() as usize;
+                let (site_id, tag) = {
+                    let imp = win.imp();
+                    let site_id = imp.site_id.borrow().clone();
+                    let tag = imp.booru_tags.borrow().get(index).cloned();
+                    (site_id, tag)
+                };
+                if let Some(tag) = tag {
+                    win.open_booru_tag(&site_id, &tag);
+                }
+            }
+        ));
+        imp.add_tag_button.connect_clicked(glib::clone!(
+            #[weak(rename_to = win)]
+            self,
+            move |_| win.prompt_add_booru_tag()
+        ));
+
         // Board filter.
         imp.board_list.set_filter_func(glib::clone!(
             #[weak(rename_to = win)]
@@ -450,6 +483,158 @@ impl ChannexWindow {
         }
     }
 
+    fn rebuild_booru_tag_list(&self) {
+        let imp = self.imp();
+        let site_id = imp.site_id.borrow().clone();
+        let is_booru = state()
+            .site(&site_id)
+            .is_some_and(|site| site.schema == Schema::Booru);
+        imp.tag_section.set_visible(is_booru);
+        imp.tag_list.remove_all();
+        if is_booru && !state().data().settings.booru_tags.contains_key(&site_id) {
+            state().update_settings(|data| {
+                data.settings
+                    .booru_tags
+                    .entry(site_id.clone())
+                    .or_insert_with(|| {
+                        vec!["landscape".into(), "scenery".into(), "blue_sky".into()]
+                    });
+            });
+        }
+        let tags = state()
+            .data()
+            .settings
+            .booru_tags
+            .get(&site_id)
+            .cloned()
+            .unwrap_or_default();
+        imp.booru_tags.replace(tags.clone());
+        imp.tag_count.set_label(&tags.len().to_string());
+        imp.tags_empty.set_visible(is_booru && tags.is_empty());
+
+        for tag in tags {
+            let row_content = gtk::Box::builder()
+                .spacing(8)
+                .margin_start(6)
+                .margin_end(6)
+                .build();
+            row_content.append(&gtk::Image::from_icon_name("system-search-symbolic"));
+            row_content.append(
+                &gtk::Label::builder()
+                    .label(&tag)
+                    .xalign(0.0)
+                    .hexpand(true)
+                    .ellipsize(gtk::pango::EllipsizeMode::End)
+                    .build(),
+            );
+            let remove = gtk::Button::builder()
+                .icon_name("window-close-symbolic")
+                .tooltip_text("Remove saved tag")
+                .css_classes(["flat", "circular"])
+                .build();
+            let tag_site_id = site_id.clone();
+            let tag_to_remove = tag.clone();
+            remove.connect_clicked(glib::clone!(move |_| {
+                state().update_settings(|data| {
+                    if let Some(tags) = data.settings.booru_tags.get_mut(&tag_site_id) {
+                        tags.retain(|saved| saved != &tag_to_remove);
+                    }
+                });
+            }));
+            row_content.append(&remove);
+            imp.tag_list
+                .append(&gtk::ListBoxRow::builder().child(&row_content).build());
+        }
+    }
+
+    fn prompt_add_booru_tag(&self) {
+        let site_id = self.imp().site_id.borrow().clone();
+        if !state()
+            .site(&site_id)
+            .is_some_and(|site| site.schema == Schema::Booru)
+        {
+            return;
+        }
+        let dialog = adw::Window::builder()
+            .title("Add a Tag Search")
+            .transient_for(self)
+            .modal(true)
+            .default_width(420)
+            .build();
+        let title = adw::WindowTitle::new("Add a Tag Search", "");
+        let header = adw::HeaderBar::builder().title_widget(&title).build();
+        let entry = gtk::Entry::builder()
+            .text("landscape")
+            .placeholder_text("e.g. blue_hair")
+            .hexpand(true)
+            .build();
+        let content = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(12)
+            .margin_top(18)
+            .margin_bottom(18)
+            .margin_start(18)
+            .margin_end(18)
+            .build();
+        content.append(
+            &gtk::Label::builder()
+                .label("Enter a tag or a space-separated tag search.")
+                .xalign(0.0)
+                .wrap(true)
+                .build(),
+        );
+        content.append(&entry);
+        let buttons = gtk::Box::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .spacing(8)
+            .halign(gtk::Align::End)
+            .build();
+        let cancel = gtk::Button::with_label("Cancel");
+        let add = gtk::Button::with_label("Add");
+        add.add_css_class("suggested-action");
+        buttons.append(&cancel);
+        buttons.append(&add);
+        content.append(&buttons);
+        let clamp = adw::Clamp::builder()
+            .maximum_size(520)
+            .child(&content)
+            .build();
+        let toolbar = adw::ToolbarView::new();
+        toolbar.add_top_bar(&header);
+        toolbar.set_content(Some(&clamp));
+        dialog.set_content(Some(&toolbar));
+        dialog.set_default_widget(Some(&add));
+
+        cancel.connect_clicked(glib::clone!(
+            #[weak]
+            dialog,
+            move |_| dialog.close()
+        ));
+        add.connect_clicked(glib::clone!(
+            #[weak]
+            dialog,
+            #[strong]
+            entry,
+            #[strong]
+            site_id,
+            move |_| {
+                let tag = entry.text().trim().to_owned();
+                if !tag.is_empty() {
+                    save_booru_tag(&site_id, &tag);
+                    dialog.close();
+                }
+            }
+        ));
+        entry.connect_activate(glib::clone!(
+            #[weak]
+            add,
+            move |_| add.emit_clicked()
+        ));
+        dialog.present();
+        entry.select_region(0, -1);
+        entry.grab_focus();
+    }
+
     fn board_row_matches(&self, row: &gtk::ListBoxRow) -> bool {
         let needle = self
             .imp()
@@ -535,6 +720,7 @@ impl ChannexWindow {
         }
         self.sync_selection();
         self.update_board_empty_state();
+        self.rebuild_booru_tag_list();
     }
 
     /// Highlights the sidebar row for whatever the content pane shows.
@@ -590,6 +776,21 @@ impl ChannexWindow {
         imp.current_board.replace(Some(board.to_owned()));
         self.sync_selection();
         self.show_root(&CatalogPage::new(self, site, board));
+    }
+
+    pub fn open_booru_tag(&self, site_id: &str, tag_query: &str) {
+        if *self.imp().site_id.borrow() != site_id {
+            self.show_site(site_id, None);
+        }
+        let Some(site) = state().site(site_id) else {
+            return;
+        };
+        if site.schema != Schema::Booru {
+            return;
+        }
+        self.imp().current_board.replace(Some("posts".into()));
+        self.sync_selection();
+        self.show_root(&CatalogPage::new_with_query(self, site, "posts", tag_query));
     }
 
     fn show_pick_board(&self) {
@@ -655,6 +856,16 @@ impl ChannexWindow {
             .push(&ThreadPage::new(self, site, board, thread_id));
     }
 
+    /// Opens an imageboard post already loaded in the catalog.
+    pub fn open_post(&self, site_id: &str, board: &str, post: Post) {
+        let Some(site) = state().site(site_id) else {
+            return;
+        };
+        self.imp()
+            .nav_view
+            .push(&ThreadPage::from_post(self, site, board, post));
+    }
+
     /// A page with a sidebar toggle in its header and `child` below.
     pub fn simple_page(&self, title: &str, child: &impl IsA<gtk::Widget>) -> adw::NavigationPage {
         let header = adw::HeaderBar::new();
@@ -709,6 +920,19 @@ impl ChannexWindow {
             glib::g_warning!("channex", "Couldn't save window state: {err}");
         }
     }
+}
+
+fn save_booru_tag(site_id: &str, tag: &str) {
+    state().update_settings(|data| {
+        let tags = data
+            .settings
+            .booru_tags
+            .entry(site_id.to_owned())
+            .or_default();
+        if !tags.iter().any(|saved| saved.eq_ignore_ascii_case(tag)) {
+            tags.push(tag.to_owned());
+        }
+    });
 }
 
 fn library_row(icon: &str, label: &str, suffix: Option<&gtk::Label>) -> gtk::ListBoxRow {

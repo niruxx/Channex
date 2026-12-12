@@ -103,7 +103,33 @@ pub fn presets() -> Vec<Site> {
             thumb_ext: Some(".png".into()),
             ..Default::default()
         },
+        booru_preset("safebooru", "Safebooru", "https://safebooru.org", "#6688aa"),
+        booru_preset("gelbooru", "Gelbooru", "https://gelbooru.com", "#9b6a9b"),
+        booru_preset(
+            "danbooru",
+            "Danbooru",
+            "https://danbooru.donmai.us",
+            "#a68b62",
+        ),
+        booru_preset("yandere", "Yandere", "https://yande.re", "#c8789a"),
+        booru_preset("konachan", "Konachan", "https://konachan.com", "#7197bb"),
     ]
+}
+
+fn booru_preset(id: &str, name: &str, origin: &str, accent: &str) -> Site {
+    Site {
+        id: id.into(),
+        name: name.into(),
+        schema: Schema::Booru,
+        api_origin: origin.into(),
+        site_origin: origin.into(),
+        media_origin: origin.into(),
+        accent: accent.into(),
+        nsfw: true,
+        favicon: format!("{origin}/favicon.ico"),
+        default_boards: vec![Board::new("posts", "Posts")],
+        ..Default::default()
+    }
 }
 
 /// One preset by id.
@@ -177,13 +203,15 @@ pub fn custom_site(id: String, input: &CustomSiteInput) -> Result<Site, CustomSi
         api_origin: origin.clone(),
         site_origin: origin,
         media_origin,
+        api_user_id: String::new(),
+        api_key: String::new(),
         accent: String::new(),
         is_custom: true,
         nsfw: input.nsfw,
         thumb_ext: None,
         post_engine: match input.schema {
             Schema::Lynxchan => PostEngine::Lynxchan,
-            Schema::Yotsuba => PostEngine::External,
+            Schema::Yotsuba | Schema::Booru => PostEngine::External,
         },
         default_boards: Vec::new(),
     })
@@ -255,7 +283,19 @@ mod tests {
     #[test]
     fn presets_are_complete() {
         let ids: Vec<_> = presets().into_iter().map(|s| s.id).collect();
-        assert_eq!(ids, ["4chan", "8kun", "lainchan"]);
+        assert_eq!(
+            ids,
+            [
+                "4chan",
+                "8kun",
+                "lainchan",
+                "safebooru",
+                "gelbooru",
+                "danbooru",
+                "yandere",
+                "konachan"
+            ]
+        );
         assert!(!preset("lainchan").unwrap().default_boards.is_empty());
     }
 

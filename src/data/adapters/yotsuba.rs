@@ -173,6 +173,8 @@ pub fn parse_post(site: &Site, board: &str, raw: &Value) -> Post {
         tripcode: str_of(raw, "trip"),
         capcode: str_of(raw, "capcode"),
         subject: decode_text(&str_of(raw, "sub")),
+        rating: String::new(),
+        tag_categories: Default::default(),
         timestamp: i64_of(raw, "time") * 1000,
         comment: Comment::from_html(&str_of(raw, "com")),
         files,

@@ -4,9 +4,9 @@
 
 # Channex
 
-A native desktop app for browsing chan-style imageboards: 4chan, 8kun,
-Lainchan, and any other site with a 4chan-compatible API (vichan) or
-running LynxChan. Built with **GTK 4 and libadwaita in Rust**, so it looks
+A native desktop app for browsing imageboards: 4chan, 8kun, Lainchan,
+Safebooru, Gelbooru, Danbooru, Yandere, Konachan, and any other site with
+a 4chan-compatible API (vichan) or running LynxChan. Built with **GTK 4 and libadwaita in Rust**, so it looks
 and behaves like a GNOME app.
 
 Linux is the main platform. Windows support is planned (see
@@ -22,13 +22,16 @@ Linux is the main platform. Windows support is planned (see
 
 ## Features
 
-- **Sites and boards:** 4chan, 8kun and Lainchan built in, plus any
+- **Sites and boards:** 4chan, 8kun, Lainchan, Safebooru, Gelbooru,
+  Danbooru, Yandere and Konachan built in, plus any
   custom 4chan-style or LynxChan site. Each site's board list is fetched
   live (with a built-in fallback), can be filtered, and boards can be
   hidden from the sidebar.
 - **Catalog:** grid, compact grid or list; search (or paste a thread link
   to jump to it); sort by latest bump, replies, images or age, with
   stickies first. NSFW and spoiler thumbnails are blurred until clicked.
+  Booru catalogs can filter by rating; Danbooru also filters by tag type.
+  Saved tag searches appear in the sidebar under each booru's Posts board.
 - **Threads:** quote links scroll to the quoted post, hovering one shows a
   preview, and every post lists its replies. Three post styles. Right-click
   a post to reply, copy it, download its files, or (on 4chan) report it.
@@ -170,7 +173,7 @@ own. The **binary** is the GTK app on top of it.
 | `src/data/` | What |
 |---|---|
 | `model.rs` | Sites, boards, posts, files, threads |
-| `adapters/` | Yotsuba (4chan, vichan, 8kun) and LynxChan API parsing |
+| `adapters/` | Yotsuba, LynxChan and booru API parsing |
 | `comment.rs` | Board HTML → a small inline tree → Pango markup |
 | `http.rs` | The shared HTTP client and its request policy |
 | `sites.rs` | Preset and custom sites, thread-link resolution |

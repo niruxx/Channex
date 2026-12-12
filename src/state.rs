@@ -144,7 +144,15 @@ impl State {
 
     /// Presets followed by custom sites.
     pub fn sites(&self) -> Vec<Site> {
-        sites::all_sites(&self.data().settings.custom_sites)
+        let data = self.data();
+        let mut sites = sites::all_sites(&data.settings.custom_sites);
+        for site in &mut sites {
+            if site.id == "gelbooru" {
+                site.api_user_id = data.settings.gelbooru_user_id.clone();
+                site.api_key = data.settings.gelbooru_api_key.clone();
+            }
+        }
+        sites
     }
 
     pub fn site(&self, id: &str) -> Option<Site> {
