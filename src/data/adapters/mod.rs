@@ -2,6 +2,7 @@
 //! and `parse_*` functions (tested against fixtures in
 //! `tests/fixtures/`), and this module dispatches on [`Site::schema`].
 
+pub mod booru;
 mod json;
 pub mod lynxchan;
 pub mod yotsuba;
@@ -33,6 +34,7 @@ pub async fn fetch_boards(client: &HttpClient, site: &Site) -> Result<Vec<Board>
             }
             Err(last_err)
         }
+        Schema::Booru => booru::boards(),
     }
 }
 
@@ -42,6 +44,15 @@ pub async fn fetch_catalog(
     site: &Site,
     board: &str,
 ) -> Result<Vec<Post>, FetchError> {
+    fetch_catalog_with_query(client, site, board, "").await
+}
+
+pub async fn fetch_catalog_with_query(
+    client: &HttpClient,
+    site: &Site,
+    board: &str,
+    query: &str,
+) -> Result<Vec<Post>, FetchError> {
     match site.schema {
         Schema::Yotsuba => {
             let value = client.get_json(&yotsuba::catalog_url(site, board)).await?;
@@ -50,6 +61,12 @@ pub async fn fetch_catalog(
         Schema::Lynxchan => {
             let value = client.get_json(&lynxchan::catalog_url(site, board)).await?;
             lynxchan::parse_catalog(site, &value)
+        }
+        Schema::Booru => {
+            let value = client
+                .get_json(&booru::catalog_url(site, board, query))
+                .await?;
+            booru::parse_catalog(site, &value)
         }
     }
 }
@@ -73,6 +90,10 @@ pub async fn fetch_thread(
                 .await?;
             lynxchan::parse_thread(site, thread_id, &value)
         }
+        Schema::Booru => {
+            let value = client.get_json(&booru::post_url(site, thread_id)).await?;
+            booru::parse_thread(site, &value)
+        }
     }
 }
 
@@ -81,5 +102,6 @@ pub fn thread_web_url(site: &Site, board: &str, thread_id: &str) -> String {
     match site.schema {
         Schema::Yotsuba => yotsuba::thread_web_url(site, board, thread_id),
         Schema::Lynxchan => lynxchan::thread_web_url(site, board, thread_id),
+        Schema::Booru => booru::thread_web_url(site, thread_id),
     }
 }

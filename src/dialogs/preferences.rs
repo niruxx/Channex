@@ -348,6 +348,50 @@ fn sites_page(window: &ChannexWindow) -> adw::PreferencesPage {
     });
     page.add(&custom);
 
+    let gelbooru = adw::PreferencesGroup::builder()
+        .title("Gelbooru API Access")
+        .description(
+            "Gelbooru requires a user ID and API key. They are saved in Channex's local settings file.",
+        )
+        .build();
+    let user_id = gtk::Entry::builder()
+        .text(&state().data().settings.gelbooru_user_id)
+        .hexpand(true)
+        .build();
+    let user_row = adw::ActionRow::builder().title("User ID").build();
+    user_row.add_suffix(&user_id);
+    gelbooru.add(&user_row);
+
+    let api_key = gtk::PasswordEntry::builder()
+        .show_peek_icon(true)
+        .hexpand(true)
+        .build();
+    api_key.set_text(&state().data().settings.gelbooru_api_key);
+    let key_row = adw::ActionRow::builder().title("API Key").build();
+    key_row.add_suffix(&api_key);
+    gelbooru.add(&key_row);
+
+    let save_credentials = adw::ButtonRow::builder()
+        .title("Save API Credentials")
+        .start_icon_name("document-save-symbolic")
+        .build();
+    save_credentials.connect_activated(glib::clone!(
+        #[strong]
+        user_id,
+        #[strong]
+        api_key,
+        move |_| {
+            let user_id = user_id.text().trim().to_owned();
+            let api_key = api_key.text().to_string();
+            state().update_settings(|data| {
+                data.settings.gelbooru_user_id = user_id;
+                data.settings.gelbooru_api_key = api_key;
+            });
+        }
+    ));
+    gelbooru.add(&save_credentials);
+    page.add(&gelbooru);
+
     let hidden = adw::PreferencesGroup::builder()
         .title("Hidden Boards")
         .description("Right-click a board in the sidebar to hide it.")

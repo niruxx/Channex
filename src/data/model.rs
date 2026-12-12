@@ -16,6 +16,8 @@ pub enum Schema {
     Yotsuba,
     /// The LynxChan engine.
     Lynxchan,
+    /// Tag-based imageboard APIs (Danbooru, Gelbooru, Moebooru).
+    Booru,
 }
 
 /// Where a Yotsuba-style site keeps its media files.
@@ -76,6 +78,9 @@ pub struct Site {
     pub site_origin: String,
     /// Base URL for images and videos.
     pub media_origin: String,
+    /// Optional credentials for APIs that require them (currently Gelbooru).
+    pub api_user_id: String,
+    pub api_key: String,
     pub accent: String,
     pub is_custom: bool,
     pub nsfw: bool,
@@ -115,6 +120,10 @@ pub struct Post {
     pub tripcode: String,
     pub capcode: String,
     pub subject: String,
+    /// Booru content rating (for example `s`, `q`, or `e`).
+    pub rating: String,
+    /// Tag-type groups supplied by APIs that expose them.
+    pub tag_categories: HashMap<BooruTagCategory, Vec<String>>,
     /// Creation time, Unix milliseconds.
     pub timestamp: i64,
     pub comment: Comment,
@@ -128,6 +137,15 @@ pub struct Post {
     pub reply_count: u32,
     /// Catalog only: number of images in the thread.
     pub image_count: u32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum BooruTagCategory {
+    Artist,
+    Character,
+    Copyright,
+    General,
+    Meta,
 }
 
 impl Post {

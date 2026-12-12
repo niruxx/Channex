@@ -135,6 +135,60 @@ template $ChannexWindow: Adw.ApplicationWindow {
                   "dim-label",
                 ]
               }
+
+              Box tag_section {
+                orientation: vertical;
+
+                Box {
+                  margin-start: 18;
+                  margin-end: 12;
+                  margin-top: 12;
+                  margin-bottom: 2;
+                  spacing: 6;
+
+                  Label {
+                    label: _("Tags");
+                    xalign: 0;
+                    hexpand: true;
+
+                    styles [
+                      "caption-heading",
+                      "dim-label",
+                    ]
+                  }
+
+                  Label tag_count {
+                    styles [
+                      "caption",
+                      "dim-label",
+                    ]
+                  }
+
+                  Button add_tag_button {
+                    icon-name: "list-add-symbolic";
+                    tooltip-text: _("Add a tag search");
+                    css-classes: ["flat", "circular"];
+                  }
+                }
+
+                ListBox tag_list {
+                  selection-mode: single;
+
+                  styles [
+                    "navigation-sidebar",
+                  ]
+                }
+
+                Label tags_empty {
+                  visible: false;
+                  label: _("No Saved Tags");
+                  margin-top: 6;
+
+                  styles [
+                    "dim-label",
+                  ]
+                }
+              }
             };
           }
         };

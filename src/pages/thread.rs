@@ -12,7 +12,7 @@ use adw::subclass::prelude::*;
 use channex::data::adapters::{self, thread_web_url};
 use channex::data::comment::Palette;
 use channex::data::downloads::thread_folder_name;
-use channex::data::model::{PostFile, Site, Thread};
+use channex::data::model::{Post, PostFile, Site, Thread};
 use channex::data::store::Bookmark;
 use gtk::{gdk, gio, glib};
 
@@ -83,6 +83,30 @@ glib::wrapper! {
 
 impl ThreadPage {
     pub fn new(window: &ChannexWindow, site: Site, board: &str, thread_id: &str) -> Self {
+        Self::with_thread(window, site, board, thread_id, None)
+    }
+
+    pub fn from_post(window: &ChannexWindow, site: Site, board: &str, post: Post) -> Self {
+        let thread_id = post.thread_id.clone();
+        Self::with_thread(
+            window,
+            site,
+            board,
+            &thread_id,
+            Some(Thread {
+                op: post,
+                replies: Vec::new(),
+            }),
+        )
+    }
+
+    fn with_thread(
+        window: &ChannexWindow,
+        site: Site,
+        board: &str,
+        thread_id: &str,
+        thread: Option<Thread>,
+    ) -> Self {
         let page: Self = glib::Object::builder()
             .property("title", format!("Thread {thread_id}"))
             .property("tag", "thread")
@@ -94,7 +118,11 @@ impl ThreadPage {
         let _ = imp.thread_id.set(thread_id.to_owned());
         let _ = imp.model.set(gio::ListStore::new::<glib::BoxedAnyObject>());
         page.build(window);
-        page.reload();
+        if let Some(thread) = thread {
+            page.show_thread(thread);
+        } else {
+            page.reload();
+        }
         page
     }
 
@@ -445,10 +473,11 @@ impl ThreadPage {
             match result {
                 Ok(thread) => page.show_thread(thread),
                 Err(err) if first_load => {
+                    let description = glib::markup_escape_text(&err.to_string());
                     imp.error_page
                         .get()
                         .unwrap()
-                        .set_description(Some(&err.to_string()));
+                        .set_description(Some(&description));
                     imp.stack.get().unwrap().set_visible_child_name("error");
                 }
                 Err(err) => {

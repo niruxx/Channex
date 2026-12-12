@@ -9,7 +9,7 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use channex::data::adapters;
 use channex::data::catalog::{SortMode, filter_and_sort};
-use channex::data::model::{Post, Site};
+use channex::data::model::{BooruTagCategory, Post, Site};
 use channex::data::sites::resolve_thread_url;
 use channex::data::store::{Bookmark, CatalogViewMode};
 use gtk::{gio, glib};
@@ -41,6 +41,8 @@ mod imp {
         pub error_page: OnceCell<adw::StatusPage>,
         pub search_bar: OnceCell<gtk::SearchBar>,
         pub search_entry: OnceCell<gtk::SearchEntry>,
+        pub rating_filter: OnceCell<gtk::DropDown>,
+        pub tag_category_filter: OnceCell<gtk::DropDown>,
         pub view_toggle: OnceCell<adw::ToggleGroup>,
         pub refresh: OnceCell<gtk::Stack>,
     }
@@ -65,6 +67,10 @@ glib::wrapper! {
 
 impl CatalogPage {
     pub fn new(window: &ChannexWindow, site: Site, board: &str) -> Self {
+        Self::new_with_query(window, site, board, "")
+    }
+
+    pub fn new_with_query(window: &ChannexWindow, site: Site, board: &str, query: &str) -> Self {
         let page: Self = glib::Object::new();
         let imp = page.imp();
         imp.window.set(Some(window));
@@ -72,6 +78,9 @@ impl CatalogPage {
         let _ = imp.board.set(board.to_owned());
         let _ = imp.model.set(gio::ListStore::new::<glib::BoxedAnyObject>());
         page.build(window);
+        if let Some(search) = imp.search_entry.get() {
+            search.set_text(query);
+        }
         page.reload();
         page
     }
@@ -184,12 +193,64 @@ impl CatalogPage {
 
         // Search bar.
         let search_entry = gtk::SearchEntry::builder()
-            .placeholder_text("Search threads, or paste a thread link")
+            .placeholder_text(
+                if self.site().schema == channex::data::model::Schema::Booru {
+                    "Search tags, or paste a post link"
+                } else {
+                    "Search threads, or paste a thread link"
+                },
+            )
             .hexpand(true)
             .build();
+        let search_content = gtk::Box::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .spacing(8)
+            .build();
+        search_content.append(&search_entry);
+        let rating_filter = if self.site().schema == channex::data::model::Schema::Booru {
+            let choices = if self.site().id == "danbooru" {
+                [
+                    "Any rating",
+                    "General",
+                    "Sensitive",
+                    "Questionable",
+                    "Explicit",
+                ]
+                .as_slice()
+            } else {
+                ["Any rating", "Safe", "Questionable", "Explicit"].as_slice()
+            };
+            let dropdown = gtk::DropDown::from_strings(choices);
+            dropdown.set_tooltip_text(Some("Filter by content rating"));
+            search_content.append(&dropdown);
+            Some(dropdown)
+        } else {
+            None
+        };
+        let tag_category_filter = if self.site().id == "danbooru" {
+            let dropdown = gtk::DropDown::from_strings(&[
+                "All tag types",
+                "Artist",
+                "Character",
+                "Copyright",
+                "General",
+                "Meta",
+            ]);
+            dropdown.set_tooltip_text(Some("Filter posts by tag type"));
+            search_content.append(&dropdown);
+            Some(dropdown)
+        } else {
+            None
+        };
         let clamp = adw::Clamp::builder()
-            .maximum_size(560)
-            .child(&search_entry)
+            .maximum_size(
+                if self.site().schema == channex::data::model::Schema::Booru {
+                    900
+                } else {
+                    560
+                },
+            )
+            .child(&search_content)
             .build();
         let search_bar = gtk::SearchBar::builder().child(&clamp).build();
         search_bar.connect_entry(&search_entry);
@@ -204,10 +265,30 @@ impl CatalogPage {
             self,
             move |_| page.apply_filter()
         ));
+        if let Some(dropdown) = &rating_filter {
+            dropdown.connect_selected_notify(glib::clone!(
+                #[weak(rename_to = page)]
+                self,
+                move |_| page.reload()
+            ));
+        }
+        if let Some(dropdown) = &tag_category_filter {
+            dropdown.connect_selected_notify(glib::clone!(
+                #[weak(rename_to = page)]
+                self,
+                move |_| page.apply_filter()
+            ));
+        }
         search_entry.connect_activate(glib::clone!(
             #[weak(rename_to = page)]
             self,
-            move |entry| page.open_pasted_link(&entry.text())
+            move |entry| {
+                if page.site().schema == channex::data::model::Schema::Booru {
+                    page.reload();
+                } else {
+                    page.open_pasted_link(&entry.text());
+                }
+            }
         ));
 
         // Content.
@@ -263,6 +344,12 @@ impl CatalogPage {
         let _ = imp.error_page.set(error_page);
         let _ = imp.search_bar.set(search_bar);
         let _ = imp.search_entry.set(search_entry);
+        if let Some(dropdown) = rating_filter {
+            let _ = imp.rating_filter.set(dropdown);
+        }
+        if let Some(dropdown) = tag_category_filter {
+            let _ = imp.tag_category_filter.set(dropdown);
+        }
         let _ = imp.view_toggle.set(view_toggle);
         let _ = imp.refresh.set(refresh);
 
@@ -464,13 +551,45 @@ impl CatalogPage {
         let client = state().http();
         let site = self.site().clone();
         let board = self.board().to_owned();
+        let mut query = if site.schema == channex::data::model::Schema::Booru {
+            imp.search_entry
+                .get()
+                .map(|entry| entry.text().to_string())
+                .unwrap_or_default()
+        } else {
+            String::new()
+        };
+        if let Some(rating) = imp.rating_filter.get() {
+            let rating = if site.id == "danbooru" {
+                match rating.selected() {
+                    1 => Some("g"),
+                    2 => Some("s"),
+                    3 => Some("q"),
+                    4 => Some("e"),
+                    _ => None,
+                }
+            } else {
+                match rating.selected() {
+                    1 => Some("s"),
+                    2 => Some("q"),
+                    3 => Some("e"),
+                    _ => None,
+                }
+            };
+            if let Some(rating) = rating {
+                if !query.trim().is_empty() {
+                    query.push(' ');
+                }
+                query.push_str("rating:");
+                query.push_str(rating);
+            }
+        }
         let page = self.downgrade();
         glib::spawn_future_local(async move {
-            let result =
-                runtime::spawn(
-                    async move { adapters::fetch_catalog(&client, &site, &board).await },
-                )
-                .await;
+            let result = runtime::spawn(async move {
+                adapters::fetch_catalog_with_query(&client, &site, &board, &query).await
+            })
+            .await;
             let Some(page) = page.upgrade() else { return };
             let imp = page.imp();
             imp.loading.set(false);
@@ -481,10 +600,11 @@ impl CatalogPage {
                     page.apply_filter();
                 }
                 Err(err) if first_load => {
+                    let description = glib::markup_escape_text(&err.to_string());
                     imp.error_page
                         .get()
                         .unwrap()
-                        .set_description(Some(&err.to_string()));
+                        .set_description(Some(&description));
                     imp.stack.get().unwrap().set_visible_child_name("error");
                 }
                 Err(err) => {
@@ -512,7 +632,25 @@ impl CatalogPage {
         } else {
             query
         };
-        let indices = filter_and_sort(&posts, &query, imp.sort.get());
+        let mut indices = filter_and_sort(&posts, &query, imp.sort.get());
+        if let Some(filter) = imp.tag_category_filter.get() {
+            let category = match filter.selected() {
+                1 => Some(BooruTagCategory::Artist),
+                2 => Some(BooruTagCategory::Character),
+                3 => Some(BooruTagCategory::Copyright),
+                4 => Some(BooruTagCategory::General),
+                5 => Some(BooruTagCategory::Meta),
+                _ => None,
+            };
+            if let Some(category) = category {
+                indices.retain(|&index| {
+                    posts[index]
+                        .tag_categories
+                        .get(&category)
+                        .is_some_and(|tags| !tags.is_empty())
+                });
+            }
+        }
         let items: Vec<glib::BoxedAnyObject> = indices
             .into_iter()
             .map(|i| glib::BoxedAnyObject::new(posts[i].clone()))
@@ -604,7 +742,11 @@ impl CatalogPage {
             return;
         }
         if let Some(window) = self.imp().window.upgrade() {
-            window.open_thread(&self.site().id, self.board(), &post.thread_id);
+            if self.site().schema == channex::data::model::Schema::Booru {
+                window.open_post(&self.site().id, self.board(), post.as_ref().clone());
+            } else {
+                window.open_thread(&self.site().id, self.board(), &post.thread_id);
+            }
         }
     }
 

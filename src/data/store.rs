@@ -65,6 +65,11 @@ pub struct Settings {
     pub custom_sites: Vec<Site>,
     /// Site id → board codes hidden from the sidebar.
     pub hidden_boards: HashMap<String, Vec<String>>,
+    /// Booru site id → saved tag queries shown in the sidebar.
+    pub booru_tags: HashMap<String, Vec<String>>,
+    /// Gelbooru API credentials. Gelbooru requires both fields for API access.
+    pub gelbooru_user_id: String,
+    pub gelbooru_api_key: String,
     /// How often the image cache is cleared.
     pub cache_clear_interval: super::cache::ClearInterval,
     /// Image cache size limit in MB (0 = no limit).
@@ -89,6 +94,9 @@ impl Default for Settings {
             has_completed_onboarding: false,
             custom_sites: Vec::new(),
             hidden_boards: HashMap::new(),
+            booru_tags: HashMap::new(),
+            gelbooru_user_id: String::new(),
+            gelbooru_api_key: String::new(),
             cache_clear_interval: super::cache::ClearInterval::default(),
             cache_size_limit_mb: 500,
             cache_last_cleared: 0,
