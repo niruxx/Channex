@@ -5,16 +5,15 @@
 pkgname=channex
 pkgver=0.2.0
 pkgrel=1
-pkgdesc="Native GTK/libadwaita viewer for chan-style imageboards"
+pkgdesc="Native Qt 6 viewer for chan-style imageboards"
 arch=('x86_64' 'aarch64')
 url="https://github.com/niruxx/Channex"
 license=('LicenseRef-unknown')
-depends=('gtk4>=1:4.18' 'libadwaita>=1:1.8' 'glib2' 'cairo' 'pango' 'gdk-pixbuf2' 'graphene' 'gcc-libs' 'glibc')
-# Video and GIF playback in the media viewer.
-optdepends=('gst-plugins-good: play webm videos and GIFs'
-            'gst-libav: play mp4 videos')
+depends=('qt6-base>=6.8' 'qt6-declarative>=6.8' 'qt6-multimedia>=6.8' 'qt6-multimedia-backend'
+         'qt6-svg>=6.8' 'ca-certificates' 'gcc-libs' 'glibc')
+optdepends=('qt6-imageformats: show WebP images')
 # cmake: builds aws-lc, the TLS crypto library.
-makedepends=('cargo' 'blueprint-compiler' 'cmake' 'desktop-file-utils')
+makedepends=('cargo' 'cmake' 'desktop-file-utils')
 # makepkg's LTO flags turn the bundled C crypto library (aws-lc) into
 # LTO bitcode that the Rust linker can't resolve.
 options=('!lto')
@@ -47,7 +46,7 @@ check() {
   desktop-file-validate "$_srcroot/data/$_appid.desktop"
   export RUSTUP_TOOLCHAIN=stable
   export CARGO_TARGET_DIR="$srcdir/target"
-  cargo test --frozen --release --manifest-path "$_srcroot/Cargo.toml"
+  cargo test --workspace --frozen --release --manifest-path "$_srcroot/Cargo.toml"
 }
 
 package() {

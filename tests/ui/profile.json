@@ -1,0 +1,16 @@
+{
+  "theme": "dark",
+  "hasCompletedOnboarding": true,
+  "blurNsfw": true,
+  "downloadDir": "",
+  "customSites": [
+    {"id": "mock", "name": "Mockchan", "schema": "yotsuba", "mediaLayout": "board-dirs", "isCustom": true, "nsfw": false, "postEngine": "external",
+     "apiOrigin": "http://127.0.0.1:47100", "siteOrigin": "http://127.0.0.1:47100", "mediaOrigin": "http://127.0.0.1:47100", "favicon": "http://127.0.0.1:47100/x/thumb/img0x1"},
+    {"id": "mocklynx", "name": "Mock Lynx", "schema": "lynxchan", "mediaLayout": "board-dirs", "isCustom": true, "nsfw": true, "postEngine": "lynxchan",
+     "apiOrigin": "http://127.0.0.1:47101", "siteOrigin": "http://127.0.0.1:47101", "mediaOrigin": "http://127.0.0.1:47101", "favicon": ""},
+    {"id": "mockbooru", "name": "Mock Booru", "schema": "booru", "mediaLayout": "board-dirs", "isCustom": true, "nsfw": false, "postEngine": "external",
+     "apiOrigin": "http://127.0.0.1:47102", "siteOrigin": "http://127.0.0.1:47102", "mediaOrigin": "http://127.0.0.1:47102", "favicon": "",
+     "defaultBoards": [{"code": "posts", "title": "Posts", "description": "", "nsfw": false}]}
+  ],
+  "bookmarks": []
+}

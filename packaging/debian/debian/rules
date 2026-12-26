@@ -1,5 +1,7 @@
 #!/usr/bin/make -f
 
+# GCC's LTO objects from the bundled TLS library can't be linked by Rust.
+export DEB_BUILD_MAINT_OPTIONS = optimize=-lto
 export CARGO_TARGET_DIR = $(CURDIR)/target
 appid = io.github.niruxx.Channex
 
@@ -10,7 +12,7 @@ override_dh_auto_build:
 	cargo build --release --frozen
 
 override_dh_auto_test:
-	cargo test --release --frozen
+	cargo test --workspace --release --frozen
 	desktop-file-validate data/$(appid).desktop
 
 override_dh_auto_install:

@@ -1,0 +1,21 @@
+{
+    "accentColor": "#6ee7c9",
+    "backgroundTheme": "aurora",
+    "birthdayHats": true,
+    "blurNsfw": false,
+    "catalogViewMode": "list",
+    "customSites": [{"id": "custom-1", "name": "Mine", "schema": "lynxchan", "mediaLayout": "board-dirs",
+                     "apiOrigin": "https://x.org", "siteOrigin": "https://x.org", "mediaOrigin": "https://x.org",
+                     "accent": "#6ee7c9", "isCustom": true, "nsfw": true, "postEngine": "lynxchan",
+                     "defaultBoards": [], "favicon": "https://x.org/favicon.ico"}],
+    "downloadDir": "/home/me/Pictures",
+    "downloadFolderNaming": "name",
+    "hasCompletedOnboarding": true,
+    "hiddenBoards": {"4chan": ["b", "pol"]},
+    "hideNsfwSites": true,
+    "muteWebmsByDefault": false,
+    "replyDisplayStyle": "modern",
+    "theme": "dark",
+    "bookmarks": [{"siteId": "4chan", "boardCode": "g", "threadId": "1", "subject": "Desktop",
+                   "replyCount": 40, "lastSeenReplyCount": 30, "addedAt": 5, "thumbUrl": ""}]
+}

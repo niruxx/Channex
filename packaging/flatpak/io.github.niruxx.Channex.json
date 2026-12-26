@@ -1,8 +1,8 @@
 {
   "id": "io.github.niruxx.Channex",
-  "runtime": "org.gnome.Platform",
-  "runtime-version": "50",
-  "sdk": "org.gnome.Sdk",
+  "runtime": "org.kde.Platform",
+  "runtime-version": "6.10",
+  "sdk": "org.kde.Sdk",
   "sdk-extensions": ["org.freedesktop.Sdk.Extension.rust-stable"],
   "command": "channex",
   "finish-args": [
@@ -22,19 +22,6 @@
   },
   "cleanup": ["/include", "/lib/pkgconfig", "/share/man"],
   "modules": [
-    {
-      "name": "blueprint-compiler",
-      "buildsystem": "meson",
-      "cleanup": ["*"],
-      "sources": [
-        {
-          "type": "git",
-          "url": "https://gitlab.gnome.org/GNOME/blueprint-compiler",
-          "tag": "v0.22.2",
-          "commit": "ed35ac74de0c1bb1f5e852410b97edd1f08904c9"
-        }
-      ]
-    },
     {
       "name": "channex",
       "buildsystem": "simple",

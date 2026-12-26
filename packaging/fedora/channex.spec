@@ -1,36 +1,39 @@
-# Fedora / RHEL-family package, built from source. Needs Fedora 43+
-# (GTK 4.18+, libadwaita 1.8+). Build with packaging/fedora/build-rpm.sh.
+# Fedora / RHEL-family package, built from source. Needs Qt 6.8+.
+# Build with packaging/fedora/build-rpm.sh.
 Name:           channex
 Version:        0.2.0
 Release:        1%{?dist}
-Summary:        Native GTK/libadwaita viewer for chan-style imageboards
+Summary:        Native Qt 6 viewer for chan-style imageboards
 License:        LicenseRef-unknown
 URL:            https://github.com/niruxx/Channex
 Source0:        %{name}-%{version}.tar.gz
 
 BuildRequires:  cargo
 BuildRequires:  rust
-BuildRequires:  gcc
+BuildRequires:  gcc-c++
 BuildRequires:  cmake
-BuildRequires:  pkgconfig(gtk4) >= 4.18
-BuildRequires:  pkgconfig(libadwaita-1) >= 1.8
-BuildRequires:  blueprint-compiler
+BuildRequires:  qt6-qtbase-devel >= 6.8
+BuildRequires:  qt6-qtdeclarative-devel >= 6.8
+BuildRequires:  qt6-qtmultimedia-devel >= 6.8
+BuildRequires:  qt6-qtsvg-devel >= 6.8
 BuildRequires:  desktop-file-utils
-BuildRequires:  glib2-devel
 BuildRequires:  make
 
-Requires:       gtk4 >= 4.18
-Requires:       libadwaita >= 1.8
-Recommends:     gstreamer1-plugins-good
-Recommends:     gstreamer1-plugin-libav
+# The QML modules, which automatic dependencies don't see.
+Requires:       qt6-qtdeclarative%{?_isa} >= 6.8
+Requires:       qt6-qtmultimedia%{?_isa} >= 6.8
+Requires:       ca-certificates
+Recommends:     qt6-qtimageformats
 
 %global appid io.github.niruxx.Channex
 # Rust binaries don't produce useful debuginfo packages here.
 %global debug_package %{nil}
+# GCC's LTO objects from the bundled TLS library can't be linked by Rust.
+%global _lto_cflags %{nil}
 
 %description
 Browse 4chan, 8kun, Lainchan and other 4chan-API-compatible or LynxChan
-imageboards in a native GNOME-style app: catalogs, threads with quote
+imageboards in a native app: catalogs, threads with quote
 previews, bookmarks, downloads, a media viewer, and classic skins.
 
 %prep
@@ -47,7 +50,7 @@ install -Dm644 data/icons/hicolor/scalable/apps/%{appid}.svg %{buildroot}%{_data
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{appid}.desktop
-cargo test --release --frozen
+cargo test --workspace --release --frozen
 
 %files
 %{_bindir}/channex

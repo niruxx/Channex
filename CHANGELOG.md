@@ -6,8 +6,24 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+The interface is new: **Iris**, built with Qt 6 / QML, replaces GTK 4 and
+libadwaita. Settings, bookmarks and the image cache carry over, and every
+feature is still there ([FEATURE_PARITY.md](FEATURE_PARITY.md)).
+
 ### Added
 
+- **Three panes:** boards, threads and the open thread side by side,
+  resizable and hideable. Narrow windows show one at a time.
+- **Themes:** Iris Dark (the default for new users), Iris Light, and System,
+  which uses your desktop's colors and accent. The classic themes are kept.
+- **Threads:** search in a thread, go back to where a jump started, refresh
+  automatically (off by default), click a spoiler to read it.
+- **Bookmarks:** search, sorting, and a button that checks for new replies.
+- **Downloads:** cancel a running download; a notification when one
+  finishes while Channex is in the background.
+- **Opening links:** `channex <thread link>`, or drop a link on the window.
+- **Newest first** as a catalog order, full screen (F11), and an optional
+  system title bar.
 - **Linux packages:** build scripts for Debian/Ubuntu (`.deb`), Fedora
   (`.rpm`) and an AppImage, alongside the existing Arch package and
   Flatpak. The release workflow now builds all of them.
@@ -32,6 +48,9 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Packages need Qt 6.8+** instead of GTK 4.18 and libadwaita 1.8. Videos
+  play through Qt Multimedia (FFmpeg) instead of GStreamer.
+- Preferences is now a Settings page.
 - **Videos stream instead of downloading.** Channex fetches only the parts
   of a video it needs, over HTTP range requests through its own
   connection. Nothing is written to disk, and seeking fetches just that
@@ -44,6 +63,9 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Bookmarks almost never showed new replies:** the count only grew when
+  the thread was opened, which also marked it read.
+- **Code blocks** ran on from the text before them.
 - **Videos and GIFs not opening at all** on most desktops. Channex was
   handing GTK an `https://` address, which only works when a gvfs HTTP
   backend is running.

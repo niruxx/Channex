@@ -8,7 +8,7 @@ mkdir "$work/source"
 
 # Copy build inputs so debhelper only modifies the temporary tree.
 cp -R "$root/Cargo.toml" "$root/Cargo.lock" "$root/build.rs" \
-  "$root/src" "$root/data" "$root/tests" "$work/source/"
+  "$root/resources.qrc" "$root/src" "$root/crates" "$root/cpp" "$root/qml" "$root/data" "$work/source/"
 cp -R "$root/packaging/debian/debian" "$work/source/"
 (
   cd "$work/source"

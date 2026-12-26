@@ -1,3 +1,30 @@
+# Channex Roadmap
+
+Channex's interface is **Qt 6 / QML** (Iris) on a Rust core. What it does and
+how that's checked is in [FEATURE_PARITY.md](FEATURE_PARITY.md).
+
+## Next
+
+- [ ] Go through the "Not verified" list in FEATURE_PARITY.md: the real
+      sites, touch, screen readers, and GNOME, Niri and Hyprland.
+- [ ] A license, which Flathub and contributors need.
+- [ ] **Windows:** a build with MSVC or MinGW and `windeployqt`, an
+      installer, and a CI job. The D-Bus parts (single instance,
+      notifications) need a Windows counterpart.
+
+## Decided
+
+- **App ID:** `io.github.niruxx.Channex`.
+- **8chan.moe:** removed (its API blocks non-browser clients).
+- **Kirigami:** not used; see the README's architecture section.
+- **TLS:** reqwest's rustls uses aws-lc, which needs CMake and breaks under
+  makepkg's LTO (hence `!lto`).
+
+---
+
+<details>
+<summary>The finished GTK roadmap (version 0.2.0), kept for reference</summary>
+
 # Channex GTK Roadmap
 
 Channex is moving from Qt 6 / QML to **GTK 4 + libadwaita, written in Rust**.
@@ -461,3 +488,4 @@ with the phase that brings it over.
 3. **License:** the repo has none, which Flathub (and anyone wanting to
    contribute) needs. Which license should Channex use?
 4. Multimedia playback is failing with url resolve errors and gifs being picked up as mp4's, this will be fixed in a 0.2.0 hotfix 3
+</details>

@@ -7,20 +7,33 @@ on:
 jobs:
   linux:
     runs-on: ubuntu-latest
-    # Ubuntu's GTK/libadwaita are too old; Arch tracks current GNOME.
+    # Arch has the current Qt and Rust.
     container: archlinux:latest
     steps:
       - name: Install dependencies
-        # base-devel brings gcc and pkg-config, which the GTK bindings'
-        # build scripts and the linker need; cmake builds the TLS library.
-        run: pacman -Syu --noconfirm --needed base-devel cmake git rust gtk4 libadwaita blueprint-compiler desktop-file-utils appstream
+        # cmake builds the TLS library. The last line is for tests/ui.
+        run: |
+          pacman -Syu --noconfirm --needed base-devel cmake git rust desktop-file-utils appstream \
+            qt6-base qt6-declarative qt6-multimedia qt6-multimedia-ffmpeg qt6-svg \
+            xorg-server-xvfb xorg-xauth openbox python ffmpeg mesa noto-fonts
       - uses: actions/checkout@v4
       - name: Format
-        run: cargo fmt --check
+        run: cargo fmt --all --check
       - name: Clippy
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Test
-        run: cargo test
+        run: cargo test --workspace
+      - name: UI tests
+        run: |
+          cargo build
+          DISPLAY_SERVER=xvfb tests/ui/all.sh
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ui-tests
+          path: |
+            target/uitest/*.log
+            target/uitest/*/shots
       - name: Validate desktop file and metainfo
         run: |
           desktop-file-validate data/io.github.niruxx.Channex.desktop

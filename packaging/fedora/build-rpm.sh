@@ -15,7 +15,7 @@ trap 'rm -rf "$top"' EXIT
 source=$top/channex-$version
 mkdir -p "$top/SOURCES" "$source/.cargo"
 cp -R "$root/Cargo.toml" "$root/Cargo.lock" "$root/build.rs" \
-  "$root/src" "$root/data" "$root/tests" "$source/"
+  "$root/resources.qrc" "$root/src" "$root/crates" "$root/cpp" "$root/qml" "$root/data" "$source/"
 (
   cd "$source"
   cargo vendor --locked > .cargo/config.toml

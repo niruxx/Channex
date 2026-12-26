@@ -17,7 +17,7 @@
       <li>Bookmarks that count new replies</li>
       <li>Download a thread's files, choosing which ones</li>
       <li>Reply from the app on LynxChan sites</li>
-      <li>Follows your system style and accent color, with classic imageboard skins</li>
+      <li>Dark and light themes, your desktop's own colors, and classic imageboard themes</li>
     </ul>
   </description>
   <developer id="io.github.niruxx">
@@ -29,19 +29,19 @@
   <url type="vcs-browser">https://github.com/niruxx/Channex</url>
   <screenshots>
     <screenshot type="default">
-      <caption>A board's catalog</caption>
-      <image>https://raw.githubusercontent.com/niruxx/Channex/main/screenshots/catalog.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>Reading a thread</caption>
+      <caption>Boards, threads and a thread side by side</caption>
       <image>https://raw.githubusercontent.com/niruxx/Channex/main/screenshots/thread.png</image>
     </screenshot>
     <screenshot>
-      <caption>Preferences</caption>
+      <caption>The catalog as a grid</caption>
+      <image>https://raw.githubusercontent.com/niruxx/Channex/main/screenshots/catalog.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Settings</caption>
       <image>https://raw.githubusercontent.com/niruxx/Channex/main/screenshots/preferences.png</image>
     </screenshot>
     <screenshot>
-      <caption>A classic imageboard skin</caption>
+      <caption>A classic imageboard theme</caption>
       <image>https://raw.githubusercontent.com/niruxx/Channex/main/screenshots/skins.png</image>
     </screenshot>
   </screenshots>

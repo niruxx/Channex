@@ -7,19 +7,29 @@ Build-Depends: debhelper-compat (= 13),
  rustc,
  cmake,
  pkgconf,
- blueprint-compiler,
- libglib2.0-bin,
- libgtk-4-dev (>= 4.18),
- libadwaita-1-dev (>= 1.8),
+ qt6-base-dev (>= 6.8),
+ qt6-declarative-dev (>= 6.8),
+ qt6-multimedia-dev (>= 6.8),
+ qt6-svg-dev (>= 6.8),
  desktop-file-utils
 Rules-Requires-Root: no
 Homepage: https://github.com/niruxx/Channex
 
 Package: channex
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends}, libgtk-4-1 (>= 4.18), libadwaita-1-0 (>= 1.8)
-Recommends: gstreamer1.0-plugins-good, gstreamer1.0-libav
-Description: Native GTK/libadwaita viewer for chan-style imageboards
+Depends: ${shlibs:Depends}, ${misc:Depends},
+ ca-certificates,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-dialogs,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-shapes,
+ qml6-module-qtquick-templates,
+ qml6-module-qtquick-window,
+ qml6-module-qtmultimedia,
+ qt6-svg-plugins
+Recommends: qt6-image-formats-plugins, qt6-wayland
+Description: Native Qt 6 viewer for chan-style imageboards
  Browse 4chan, 8kun, Lainchan and other 4chan-API-compatible or LynxChan
  imageboards with catalogs, threads, bookmarks, downloads, a media viewer,
  and classic skins.
