@@ -1,5 +1,7 @@
 # Rust
 /target/
+# Written by the build, for QML editors
+/.qmlls.ini
 
 # Scratch output (headless screenshots, test profiles)
 /build/

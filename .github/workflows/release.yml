@@ -19,7 +19,7 @@ jobs:
     container: archlinux:latest
     steps:
       - name: Install build tools
-        run: pacman -Syu --noconfirm --needed base-devel git rust gtk4 libadwaita blueprint-compiler cmake desktop-file-utils
+        run: pacman -Syu --noconfirm --needed base-devel git rust qt6-base qt6-declarative qt6-multimedia qt6-multimedia-ffmpeg qt6-svg cmake desktop-file-utils
       - uses: actions/checkout@v4
       - name: Build with makepkg
         # makepkg refuses to run as root.
@@ -45,14 +45,14 @@ jobs:
   deb:
     name: Debian package
     runs-on: ubuntu-latest
-    # Debian testing has the GTK 4.18+ / libadwaita 1.8+ the app needs.
+    # Builds against the Qt of the release it's meant for.
     container: debian:testing
     steps:
       - name: Install build tools
         run: |
           apt-get update
           apt-get install -y --no-install-recommends build-essential dpkg-dev debhelper cargo rustc pkgconf cmake ca-certificates git \
-            libglib2.0-bin libgtk-4-dev libadwaita-1-dev blueprint-compiler desktop-file-utils
+            qt6-base-dev qt6-declarative-dev qt6-multimedia-dev qt6-svg-dev desktop-file-utils
       - uses: actions/checkout@v4
       - run: packaging/debian/build-deb.sh
       - name: Install and verify package
@@ -76,7 +76,7 @@ jobs:
     container: fedora:43
     steps:
       - name: Install build tools
-        run: dnf install -y rpm-build cargo rust gcc cmake git tar gzip make glib2-devel gtk4-devel libadwaita-devel blueprint-compiler desktop-file-utils
+        run: dnf install -y rpm-build cargo rust gcc-c++ cmake git tar gzip make qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtmultimedia-devel qt6-qtsvg-devel desktop-file-utils
       - uses: actions/checkout@v4
       - run: packaging/fedora/build-rpm.sh
       - name: Install and verify package
@@ -97,11 +97,11 @@ jobs:
   appimage:
     name: AppImage
     runs-on: ubuntu-latest
-    # The oldest Fedora with libadwaita 1.8, for the widest glibc reach.
+    # An older Fedora, for the widest glibc reach.
     container: fedora:43
     steps:
       - name: Install build tools
-        run: dnf install -y cargo rust gcc cmake git curl file findutils gtk4-devel libadwaita-devel blueprint-compiler librsvg2
+        run: dnf install -y cargo rust gcc-c++ cmake git curl file findutils patchelf qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtmultimedia-devel qt6-qtsvg-devel qt6-qtimageformats qt6-qtwayland
       - uses: actions/checkout@v4
       - run: packaging/appimage/build-appimage.sh
       - uses: actions/upload-artifact@v4
@@ -118,7 +118,7 @@ jobs:
     name: Flatpak bundle
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
+      image: ghcr.io/flathub-infra/flatpak-github-actions:kde-6.10
       options: --privileged
     steps:
       - uses: actions/checkout@v4

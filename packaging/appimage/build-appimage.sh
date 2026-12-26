@@ -1,15 +1,12 @@
 #!/bin/sh
 # Builds dist/Channex-<version>-<arch>.AppImage with linuxdeploy and its
-# GTK plugin, which bundle GTK 4, libadwaita and their libraries.
+# Qt plugin, which bundle Qt, the QML modules in use and their libraries.
 #
 # The AppImage runs on distros whose glibc is at least as new as the
 # build machine's, so build it on the oldest system you want to support
-# that still has GTK 4.18+ and libadwaita 1.8+ (e.g. Fedora 43).
+# that still has Qt 6.8+.
 #
-# Video and GIF playback use the host's GStreamer plugins (install
-# gst-plugins-good / gst-libav or your distro's equivalents).
-#
-# On first run this downloads linuxdeploy and linuxdeploy-plugin-gtk from
+# On first run this downloads linuxdeploy and linuxdeploy-plugin-qt from
 # their GitHub releases into build/tools/.
 set -eu
 
@@ -25,10 +22,10 @@ if [ ! -x "$TOOLS/linuxdeploy-$ARCH.AppImage" ]; then
     "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-$ARCH.AppImage"
   chmod +x "$TOOLS/linuxdeploy-$ARCH.AppImage"
 fi
-if [ ! -x "$TOOLS/linuxdeploy-plugin-gtk.sh" ]; then
-  curl -fsSL -o "$TOOLS/linuxdeploy-plugin-gtk.sh" \
-    "https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/master/linuxdeploy-plugin-gtk.sh"
-  chmod +x "$TOOLS/linuxdeploy-plugin-gtk.sh"
+if [ ! -x "$TOOLS/linuxdeploy-plugin-qt-$ARCH.AppImage" ]; then
+  curl -fsSL -o "$TOOLS/linuxdeploy-plugin-qt-$ARCH.AppImage" \
+    "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-$ARCH.AppImage"
+  chmod +x "$TOOLS/linuxdeploy-plugin-qt-$ARCH.AppImage"
 fi
 
 BIN=${CHANNEX_BIN:-$ROOT/target/release/channex}
@@ -45,13 +42,34 @@ mkdir -p "$ROOT/dist"
 cd "$ROOT/dist"
 # Works without FUSE (containers, CI).
 export APPIMAGE_EXTRACT_AND_RUN=1
-export DEPLOY_GTK_VERSION=4
+# linuxdeploy's own strip and patchelf are too old for current distributions'
+# libraries: one fails, the other leaves them crashing on load.
+export NO_STRIP=1
+PATCHELF=${PATCHELF:-$(command -v patchelf)} || { echo "patchelf is needed" >&2; exit 1; }
+export PATCHELF
+# These have to match the desktop's own libwayland-client, which AppImages
+# never bundle, and patching them for the bundle breaks them.
+export LINUXDEPLOY_EXCLUDED_LIBRARIES="libwayland-*"
+QMAKE=${QMAKE:-$(command -v qmake6 || command -v qmake-qt6)}
+export QMAKE
+# Where the plugin looks for the QML imports to bundle.
+export QML_SOURCES_PATHS="$ROOT/qml"
+# Wayland plugins: their names changed over Qt 6's life, so take what's there.
+plugins=$("$QMAKE" -query QT_INSTALL_PLUGINS)
+EXTRA_PLATFORM_PLUGINS=$(cd "$plugins/platforms" && ls libqwayland*.so 2>/dev/null | paste -sd ';')
+export EXTRA_PLATFORM_PLUGINS
+# The Qt plugin misses these, without which nothing is drawn on Wayland.
+graphics=wayland-graphics-integration-client
+mkdir -p "$APPDIR/usr/plugins"
+cp -R "$plugins/$graphics" "$APPDIR/usr/plugins/"
+export EXTRA_QT_MODULES="svg;multimedia;waylandclient"
 export PATH="$TOOLS:$PATH"
 export OUTPUT="Channex-$VERSION-$ARCH.AppImage"
 "$TOOLS/linuxdeploy-$ARCH.AppImage" \
   --appdir "$APPDIR" \
   --desktop-file "$ROOT/data/$APPID.desktop" \
   --icon-file "$ROOT/data/icons/hicolor/scalable/apps/$APPID.svg" \
-  --plugin gtk \
+  --deploy-deps-only "$APPDIR/usr/plugins/$graphics" \
+  --plugin qt \
   --output appimage
 ls -la "$ROOT/dist/$OUTPUT"

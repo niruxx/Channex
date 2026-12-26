@@ -1,34 +1,78 @@
-//! Compiles the Blueprint UI files and bundles them, the stylesheet and
-//! the app icon into a GResource that `main.rs` embeds in the binary.
+use std::path::{Path, PathBuf};
 
-use std::path::PathBuf;
-use std::process::Command;
+use cxx_qt_build::{CxxQtBuilder, QmlFile, QmlModule};
+
+/// Every file with this extension under `dir`, sorted.
+fn files(dir: &str, extension: &str) -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    let mut pending = vec![PathBuf::from(dir)];
+    while let Some(dir) = pending.pop() {
+        println!("cargo::rerun-if-changed={}", dir.display());
+        for entry in std::fs::read_dir(&dir).expect("source folder") {
+            let path = entry.expect("source file").path();
+            if path.is_dir() {
+                pending.push(path);
+            } else if path.extension().is_some_and(|e| e == extension) {
+                found.push(path);
+            }
+        }
+    }
+    found.sort();
+    found
+}
 
 fn main() {
-    let out_dir = PathBuf::from(std::env::var("OUT_DIR").unwrap());
-    let ui_out = out_dir.join("ui");
-    std::fs::create_dir_all(&ui_out).unwrap();
+    let qml = files("qml", "qml").into_iter().map(|path| {
+        let singleton = std::fs::read_to_string(&path)
+            .expect("QML file")
+            .starts_with("pragma Singleton");
+        QmlFile::from(path).singleton(singleton)
+    });
+    let module = QmlModule::new("io.github.niruxx.Channex")
+        .version(1, 0)
+        .qml_files(qml);
 
-    let blueprints: Vec<PathBuf> = std::fs::read_dir("data/ui")
-        .expect("data/ui missing")
-        .map(|e| e.unwrap().path())
-        .filter(|p| p.extension().is_some_and(|x| x == "blp"))
-        .collect();
+    // Debug builds can be driven by a script (see tests/ui).
+    let dev = std::env::var("PROFILE").is_ok_and(|profile| profile != "release");
+    let is_dev_driver = |path: &Path| path.file_stem().is_some_and(|name| name == "dev_driver");
+    let native = ["h", "cpp"]
+        .into_iter()
+        .flat_map(|extension| files("cpp", extension))
+        .filter(|path| dev || !is_dev_driver(path));
 
-    let status = Command::new("blueprint-compiler")
-        .arg("batch-compile")
-        .arg(&ui_out)
-        .arg("data/ui")
-        .args(&blueprints)
-        .status()
-        .expect("blueprint-compiler not found - install it (Arch: pacman -S blueprint-compiler)");
-    assert!(status.success(), "blueprint-compiler failed");
+    let qt_modules = [
+        "DBus",
+        "Multimedia",
+        "Network",
+        "Quick",
+        "QuickControls2",
+        "Svg",
+        "Widgets",
+    ];
+    let mut builder = CxxQtBuilder::new_qml_module(module)
+        .files(["src/ffi.rs", "src/native.rs"])
+        .cpp_files(native)
+        .include_dir("cpp")
+        .qrc("resources.qrc");
+    for name in qt_modules {
+        builder = builder.qt_module(name);
+    }
 
-    glib_build_tools::compile_resources(
-        &[PathBuf::from("data"), out_dir.clone()],
-        "data/resources.gresource.xml",
-        "channex.gresource",
-    );
+    // SAFETY: only adds a macro that our own sources look for.
+    let builder = unsafe {
+        builder.cc_builder(move |cc| {
+            if dev {
+                cc.define("CHANNEX_DEV", None);
+            }
+        })
+    };
+    builder.build();
 
-    println!("cargo:rerun-if-changed=data");
+    // cxx-qt puts Qt's libraries before the code that needs them. GNU ld,
+    // which is all some distributions have, only looks in what comes after.
+    if std::env::var("CARGO_CFG_TARGET_OS").is_ok_and(|os| os == "linux") {
+        for name in qt_modules.iter().chain(&["Qml", "Gui", "Core"]) {
+            println!("cargo::rustc-link-arg-bins=-lQt6{name}");
+        }
+    }
 }
