@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Three panes">
+  <title>Three panes</title>
+  <style>
+    .a{animation:f 3.6s ease-in-out infinite}.b{animation-delay:.3s}.c{animation-delay:.6s}@keyframes f{0%,60%,100%{fill-opacity:.12}25%{fill-opacity:.75}}
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <rect width="48" height="48" rx="12" fill="#322a40"/>
+  <g fill="none" stroke="#bf96f4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><g fill="#bf96f4" fill-opacity=".12"><rect class="a" x="10" y="13" width="6" height="22" rx="2"/><rect class="a b" x="19" y="13" width="7" height="22" rx="2"/><rect class="a c" x="29" y="13" width="9" height="22" rx="2"/></g></g>
+</svg>

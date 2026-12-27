@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="24" viewBox="0 0 1280 24" aria-hidden="true">
+  <style>
+    .l { animation: roll 9s linear infinite; }
+    .m { animation-duration: 14s; animation-direction: reverse; }
+    @keyframes roll { to { transform: translateX(-320px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs><linearGradient id="g"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <mask id="k"><rect width="1280" height="24" fill="url(#g)"/></mask></defs>
+  <g mask="url(#k)" fill="none" stroke-width="2"><path class="l" d="M0 12 q80 -14 160 0 q80 14 160 0 q80 -14 160 0 q80 14 160 0 q80 -14 160 0 q80 14 160 0 q80 -14 160 0 q80 14 160 0 q80 -14 160 0 q80 14 160 0" stroke="#9b6fe0"/><path class="l m" d="M0 12 q80 -9 160 0 q80 9 160 0 q80 -9 160 0 q80 9 160 0 q80 -9 160 0 q80 9 160 0 q80 -9 160 0 q80 9 160 0 q80 -9 160 0 q80 9 160 0" stroke="#29a68f" stroke-opacity=".7"/></g>
+</svg>

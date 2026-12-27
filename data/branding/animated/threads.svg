@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Threads">
+  <title>Threads</title>
+  <style>
+    .d{animation:t 1.8s ease-in-out infinite}.e{animation-delay:.2s}.f{animation-delay:.4s}@keyframes t{0%,60%,100%{transform:none;opacity:.6}30%{transform:translateY(-3px);opacity:1}}
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <rect width="48" height="48" rx="12" fill="#322a40"/>
+  <g fill="none" stroke="#bf96f4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 12h20a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H22l-7 5v-5h-1a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4Z"/><g fill="#63d7bd" stroke="none"><circle class="d" cx="18" cy="22" r="2"/><circle class="d e" cx="24" cy="22" r="2"/><circle class="d f" cx="30" cy="22" r="2"/></g></g>
+</svg>

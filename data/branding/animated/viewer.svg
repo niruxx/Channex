@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Media viewer">
+  <title>Media viewer</title>
+  <style>
+    .s{animation:r 4s ease-in-out infinite}.m{animation:u 4s ease-in-out infinite}@keyframes r{50%{transform:translateY(4px)}}@keyframes u{50%{transform:translateY(-1.5px)}}
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <rect width="48" height="48" rx="12" fill="#322a40"/>
+  <g fill="none" stroke="#bf96f4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><clipPath id="p"><rect x="10" y="13" width="28" height="22" rx="4"/></clipPath><rect x="10" y="13" width="28" height="22" rx="4"/><g clip-path="url(#p)"><circle class="s" cx="30" cy="20" r="2.4" fill="#63d7bd" stroke="none"/><path class="m" d="m9 34 9-11 7 8 4-4 10 10"/></g></g>
+</svg>
