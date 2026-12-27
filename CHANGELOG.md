@@ -6,6 +6,10 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0-rc1] - 2026-12-27
+
+A release candidate: please report what breaks.
+
 The interface is new: **Iris**, built with Qt 6 / QML, replaces GTK 4 and
 libadwaita. Settings, bookmarks and the image cache carry over, and every
 feature is still there ([FEATURE_PARITY.md](FEATURE_PARITY.md)).
@@ -18,6 +22,9 @@ feature is still there ([FEATURE_PARITY.md](FEATURE_PARITY.md)).
   which uses your desktop's colors and accent. The classic themes are kept.
 - **Threads:** search in a thread, go back to where a jump started, refresh
   automatically (off by default), click a spoiler to read it.
+- **Motion:** controls respond to hovering and pressing, lists, pages and
+  dialogs ease in, new posts glow, and zooming and keyboard scrolling are
+  smooth. Nothing moves if the desktop asks for reduced motion.
 - **Bookmarks:** search, sorting, and a button that checks for new replies.
 - **Downloads:** cancel a running download; a notification when one
   finishes while Channex is in the background.
@@ -63,6 +70,9 @@ feature is still there ([FEATURE_PARITY.md](FEATURE_PARITY.md)).
 
 ### Fixed
 
+- **Updates that never showed.** When two things finished at the same
+  moment, such as the last files of a download, one of them could go
+  unnoticed and leave the window waiting.
 - **Bookmarks almost never showed new replies:** the count only grew when
   the thread was opened, which also marked it read.
 - **Code blocks** ran on from the text before them.
@@ -122,6 +132,7 @@ replacing the Qt 6 / QML version. The last Qt version is commit `7cef950`.
 
 The last release of the Qt 6 / QML version.
 
-[Unreleased]: https://github.com/niruxx/Channex/compare/0.2.0...HEAD
+[Unreleased]: https://github.com/niruxx/Channex/compare/v0.3.0-rc1...HEAD
+[0.3.0-rc1]: https://github.com/niruxx/Channex/compare/0.2.0...v0.3.0-rc1
 [0.2.0]: https://github.com/niruxx/Channex/compare/0.1.2-1...0.2.0
 [0.1.2]: https://github.com/niruxx/Channex/releases/tag/0.1.2-1
