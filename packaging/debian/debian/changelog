@@ -1,3 +1,9 @@
+channex (0.3.0~rc1-1) unstable; urgency=medium
+
+  * Replace the GTK 4 interface with Iris, built with Qt 6.
+
+ -- niruxxdaboi <perezkyle6@gmail.com>  Sun, 27 Dec 2026 00:00:00 +0000
+
 channex (0.2.0-1) unstable; urgency=medium
 
   * Package the GTK 4 and libadwaita Rust application.

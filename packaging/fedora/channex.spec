@@ -1,7 +1,7 @@
 # Fedora / RHEL-family package, built from source. Needs Qt 6.8+.
 # Build with packaging/fedora/build-rpm.sh.
 Name:           channex
-Version:        0.2.0
+Version:        0.3.0~rc1
 Release:        1%{?dist}
 Summary:        Native Qt 6 viewer for chan-style imageboards
 License:        LicenseRef-unknown
@@ -59,5 +59,8 @@ cargo test --workspace --release --frozen
 %{_datadir}/icons/hicolor/scalable/apps/%{appid}.svg
 
 %changelog
+* Sun Dec 27 2026 niruxxdaboi <perezkyle6@gmail.com> - 0.3.0~rc1-1
+- Qt 6 interface, Iris, replacing GTK 4 and libadwaita
+
 * Wed Nov 04 2026 niruxxdaboi <perezkyle6@gmail.com> - 0.2.0-1
 - GTK 4 + libadwaita rewrite in Rust

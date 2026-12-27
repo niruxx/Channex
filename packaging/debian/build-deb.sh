@@ -13,7 +13,8 @@ cp -R "$root/packaging/debian/debian" "$work/source/"
 (
   cd "$work/source"
   version=$(dpkg-parsechangelog -S Version)
-  cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
+  # 0.3.0-rc1 is 0.3.0~rc1 here, which sorts before 0.3.0.
+  cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1 | tr - '~')
   if [ "${version%-*}" != "$cargo_version" ]; then
     echo "Debian changelog version $version does not match Cargo version $cargo_version" >&2
     exit 1
