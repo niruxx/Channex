@@ -101,10 +101,10 @@ use or install the Flatpak.
 | Distro | Install |
 |---|---|
 | Arch | `sudo pacman -U channex-0.3.0rc1-1-x86_64.pkg.tar.zst` |
-| Debian | `sudo apt install ./channex_0.3.0.rc1-1_amd64.deb` |
 | Fedora | `sudo dnf install ./channex-0.3.0.rc1-1.fc43.x86_64.rpm` |
-| Flatpak | `flatpak install --user ./channex.flatpak` |
-| AppImage | `chmod +x Channex-0.3.0-rc1-x86_64.AppImage && ./Channex-0.3.0-rc1-x86_64.AppImage` |
+
+0.3.0-rc1 comes as Arch and Fedora packages only. For anything else, build it
+as shown below.
 
 Videos play through Qt Multimedia's FFmpeg backend, which these packages
 bring in. The AppImage brings
