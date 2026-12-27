@@ -238,9 +238,22 @@ QtObject {
                 })
                 dev.log("INFO  animated: " + Theme.animated)
             } },
-            { name: "rows arrive", act: () => App.openBoard("mock", "g"), until: () => App.catalog.board === "g" && App.catalog.total > 0, wait: 900, then: () => {
-                check(Theme.animated ? scratch.dimmest < 0.9 : scratch.dimmest === 1, "faded in from " + scratch.dimmest)
-                same(item("catalogView").itemAtIndex(3).opacity, 1, "all there in the end")
+            { name: "open a board", act: () => App.openBoard("mock", "g"), until: () => App.catalog.board === "g" && App.catalog.total > 0, wait: 900, then: () => scratch.replayed = Date.now() },
+            // A machine without a GPU can take longer over one frame than the
+            // rows do to arrive, so they get a few chances to be seen.
+            { name: "rows arrive", limit: 10000, until: () => {
+                if (!Theme.animated || scratch.dimmest < 0.9)
+                    return true
+                if (Date.now() - scratch.replayed > 800) {
+                    scratch.replayed = Date.now()
+                    App.catalog.sort = App.catalog.sort === "newest" ? "bump" : "newest"
+                }
+                return false
+            } },
+            { name: "and are all there", wait: 900, then: () => {
+                if (!Theme.animated)
+                    same(scratch.dimmest, 1, "never faded")
+                same(item("catalogView").itemAtIndex(3).opacity, 1, "opacity")
                 click("view-grid")
             } },
             { name: "cards midway", wait: 130, then: () => shot("cards-midway") },
