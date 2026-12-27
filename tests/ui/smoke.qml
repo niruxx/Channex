@@ -287,11 +287,12 @@ QtObject {
         ],
         desktop: [
             { name: "ready", until: () => App.catalog.total === 60 },
+            // Comes 3 s after the start, however far this has got: so it goes first.
+            { name: "opened by a second launch", until: () => App.feed.thread === "994624" && App.feed.postCount > 0, limit: 12000 },
+            { name: "which then quits", until: () => dev.readFile(dev.env("SECOND_RESULT")) === "exit 0\n" },
             { name: "dropped link", act: () => dev.drop(site + "/g/res/994617.html"), until: () => App.feed.board === "g" && App.feed.postCount > 0 },
             { name: "dropped nonsense", act: () => dev.drop("file:///etc/passwd"), until: () => text("toast").startsWith("That isn't a thread") },
             { name: "auto-refresh", act: () => { scratch.count = App.feed.postCount; Backend.setSetting("threadRefreshSeconds", 1); control({ more: 2 }) }, until: () => App.feed.postCount === scratch.count + 2, then: () => { Backend.setSetting("threadRefreshSeconds", 0); control({ more: 0 }) } },
-            { name: "opened by a second launch", until: () => App.feed.thread === "994624" && App.feed.postCount > 0, limit: 12000 },
-            { name: "which then quits", until: () => dev.readFile(dev.env("SECOND_RESULT")) === "exit 0\n" },
             { name: "in the background", act: () => app.showMinimized(), until: () => !app.active, then: () => App.feed.download(App.feed.files.slice(0, 1)) },
             { name: "notification", until: () => dev.readFile(dev.env("BUS_LOG")).includes("member=Notify"), then: () => check(dev.readFile(dev.env("BUS_LOG")).includes('string "io.github.niruxx.Channex"'), "with our icon") }
         ],
