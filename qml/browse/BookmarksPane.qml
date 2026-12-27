@@ -80,6 +80,9 @@ Rectangle {
                 boundsBehavior: Flickable.StopAtBounds
                 activeFocusOnTab: true
                 bottomMargin: 8
+                onVisibleChanged: if (visible) arrival.play()
+                Arrival { id: arrival; view: list }
+                displaced: Transition { NumberAnimation { property: "y"; duration: Theme.slow; easing.type: Easing.OutCubic } }
                 Accessible.role: Accessible.List
                 Accessible.name: qsTr("Bookmarks")
                 T.ScrollBar.vertical: IrisScrollBar {}
@@ -106,6 +109,7 @@ Rectangle {
                     objectName: "bookmarkRow-" + model.threadId
                     width: ListView.view.width
                     height: Math.round(78 * Math.max(1, Theme.textScale))
+                    opacity: arrival.levelOf(row)
                     hoverEnabled: true
                     focusPolicy: Qt.NoFocus
                     Accessible.name: model.title + ", " + model.place + (model.newReplies > 0 ? ", " + qsTr("%1 new").arg(model.newReplies) : "")
@@ -115,7 +119,10 @@ Rectangle {
                             anchors { fill: parent; leftMargin: 6; rightMargin: 10; topMargin: 2; bottomMargin: 2 }
                             radius: Theme.radiusM
                             color: row.current ? Qt.alpha(Theme.selected, 0.62) : row.down ? Theme.pressed : row.hovered ? Theme.hover : "transparent"
-                            border { width: row.current ? 1 : 0; color: Theme.accent }
+                            border { width: 1; color: Qt.alpha(Theme.accent, row.current ? 1 : 0) }
+                            Behavior on color { ColorAnimation { duration: Theme.fast } }
+                            Behavior on border.color { ColorAnimation { duration: Theme.normal } }
+                            PressGlow { control: row }
                             FocusRing { visible: list.activeFocus && row.ListView.isCurrentItem; anchors.margins: 0 }
                         }
                     }
@@ -129,6 +136,8 @@ Rectangle {
                             url: row.model.thumb
                             hidden: row.model.sensitive && (Backend.settings.blurNsfw ?? true)
                             fallbackIcon: "bookmark"
+                            scale: Theme.animated && row.hovered ? 1.05 : 1
+                            Behavior on scale { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
                         }
                         Column {
                             anchors { left: picture.right; leftMargin: 12; right: remove.left; rightMargin: 6; verticalCenter: parent.verticalCenter }

@@ -16,4 +16,6 @@ Image {
     sourceSize: Qt.size(size * Screen.devicePixelRatio, size * Screen.devicePixelRatio)
     fillMode: Image.PreserveAspectFit
     Accessible.ignored: true
+    // One icon turning into another, like a bookmark being filled.
+    Pop { target: icon; value: icon.name }
 }

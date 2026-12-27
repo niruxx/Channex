@@ -153,6 +153,7 @@ Window {
         }
         anchors.fill: parent
         color: Theme.background
+        Behavior on color { ColorAnimation { duration: Theme.slow } }
         radius: window.cornerRadius
         border { width: window.cornerRadius ? 1 : 0; color: Theme.border }
 
@@ -192,6 +193,9 @@ Window {
 
                     Sidebar {
                         id: docked
+                        opacity: dockedIn.level
+                        transform: Translate { x: (dockedIn.level - 1) * 24 }
+                        Entrance { id: dockedIn; target: docked }
                         visible: window.roomy && window.sidebarWanted
                         Layout.preferredWidth: window.sidebarWidth
                         Layout.fillHeight: true
@@ -208,6 +212,9 @@ Window {
 
                     CatalogPane {
                         id: catalogPane
+                        opacity: catalogIn.level
+                        transform: Translate { x: (catalogIn.level - 1) * 18 }
+                        Entrance { id: catalogIn; target: catalogPane }
                         visible: App.page === "browse" && App.list === "catalog" && window.listShown
                         Layout.fillHeight: true
                         Layout.fillWidth: window.narrow
@@ -215,6 +222,9 @@ Window {
                     }
                     BookmarksPane {
                         id: bookmarksPane
+                        opacity: bookmarksIn.level
+                        transform: Translate { x: (bookmarksIn.level - 1) * 18 }
+                        Entrance { id: bookmarksIn; target: bookmarksPane }
                         visible: App.page === "browse" && App.list === "bookmarks" && window.listShown
                         Layout.fillHeight: true
                         Layout.fillWidth: window.narrow
@@ -232,17 +242,28 @@ Window {
                     }
                     ThreadPane {
                         id: threadPane
+                        opacity: threadIn.level
+                        transform: Translate { x: (threadIn.level - 1) * -18 }
+                        Entrance { id: threadIn; target: threadPane }
                         visible: App.page === "browse" && window.readerShown
                         Layout.fillHeight: true
                         Layout.fillWidth: true
                     }
 
                     DownloadsPage {
+                        id: downloadsPage
+                        opacity: downloadsIn.level
+                        transform: Translate { y: (downloadsIn.level - 1) * -18 }
+                        Entrance { id: downloadsIn; target: downloadsPage }
                         visible: App.page === "downloads"
                         Layout.fillHeight: true
                         Layout.fillWidth: true
                     }
                     SettingsPage {
+                        id: settingsPage
+                        opacity: settingsIn.level
+                        transform: Translate { y: (settingsIn.level - 1) * -18 }
+                        Entrance { id: settingsIn; target: settingsPage }
                         visible: App.page === "settings"
                         Layout.fillHeight: true
                         Layout.fillWidth: true

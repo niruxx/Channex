@@ -66,7 +66,16 @@ FocusScope {
             index = next
     }
 
-    onIndexChanged: image.reset()
+    /// Which way the last step went: the next file comes from that side.
+    property int before: 0
+    property int heading: 1
+    onIndexChanged: {
+        heading = index < before ? -1 : 1
+        before = index
+        image.reset()
+        turn.play()
+    }
+    Entrance { id: turn; target: viewer; automatic: false; duration: Theme.normal * 1.3 }
 
     Connections { target: App; function onViewerRequested(files, index) { viewer.open(files, index) } }
 
@@ -95,10 +104,10 @@ FocusScope {
             [Qt.Key_Right]: () => step(1),
             [Qt.Key_Home]: () => index = 0,
             [Qt.Key_End]: () => index = files.length - 1,
-            [Qt.Key_Plus]: () => image.zoomTo(image.zoom * 1.25),
-            [Qt.Key_Equal]: () => image.zoomTo(image.zoom * 1.25),
-            [Qt.Key_Minus]: () => image.zoomTo(image.zoom * 0.8),
-            [Qt.Key_0]: () => image.reset(),
+            [Qt.Key_Plus]: () => image.glideTo(image.zoom * 1.25),
+            [Qt.Key_Equal]: () => image.glideTo(image.zoom * 1.25),
+            [Qt.Key_Minus]: () => image.glideTo(image.zoom * 0.8),
+            [Qt.Key_0]: () => image.glideTo(1),
             [Qt.Key_Space]: () => { if (video.visible) video.toggle() },
             [Qt.Key_M]: () => muted = !muted,
             [Qt.Key_S]: () => App.saveFiles([file]),
@@ -120,6 +129,8 @@ FocusScope {
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
+        scale: viewer.shown || !Theme.animated ? 1 : 0.95
+        Behavior on scale { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic } }
 
         Item {
             Layout.fillWidth: true
@@ -143,8 +154,8 @@ FocusScope {
                         font.pixelSize: Theme.fontSmall
                     }
                 }
-                IrisIconButton { visible: viewer.isImage && viewer.width > 480; enabled: image.zoomed; iconName: "zoom-out"; tip: qsTr("Zoom Out"); shortcutText: "−"; ink: Theme.onMedia; onClicked: image.zoomTo(image.zoom * 0.8) }
-                IrisIconButton { objectName: "zoomIn"; visible: viewer.isImage && viewer.width > 480; iconName: "zoom-in"; tip: qsTr("Zoom In"); shortcutText: "+"; ink: Theme.onMedia; onClicked: image.zoomTo(image.zoom * 1.25) }
+                IrisIconButton { visible: viewer.isImage && viewer.width > 480; enabled: image.zoomed; iconName: "zoom-out"; tip: qsTr("Zoom Out"); shortcutText: "−"; ink: Theme.onMedia; onClicked: image.glideTo(image.zoom * 0.8) }
+                IrisIconButton { objectName: "zoomIn"; visible: viewer.isImage && viewer.width > 480; iconName: "zoom-in"; tip: qsTr("Zoom In"); shortcutText: "+"; ink: Theme.onMedia; onClicked: image.glideTo(image.zoom * 1.25) }
                 IrisIconButton { iconName: "external"; tip: qsTr("Open in Browser"); ink: Theme.onMedia; onClicked: App.openInBrowser(viewer.file.url) }
                 IrisIconButton { objectName: "viewerSave"; iconName: "download"; tip: qsTr("Save to Downloads Folder"); shortcutText: "S"; ink: Theme.onMedia; onClicked: App.saveFiles([viewer.file]) }
                 IrisIconButton { iconName: viewer.full ? "fullscreen-exit" : "fullscreen"; tip: viewer.full ? qsTr("Leave Full Screen") : qsTr("Full Screen"); shortcutText: "F"; ink: Theme.onMedia; onClicked: viewer.toggleFull() }
@@ -160,6 +171,8 @@ FocusScope {
                 objectName: "imageStage"
                 anchors.fill: parent
                 visible: viewer.isImage
+                opacity: turn.level
+                transform: Translate { x: (1 - turn.level) * 60 * viewer.heading }
                 loader: viewer.loader
                 thumbUrl: viewer.isImage ? viewer.file.thumb : ""
                 expected: viewer.file ? Qt.size(viewer.file.width, viewer.file.height) : Qt.size(0, 0)
@@ -171,6 +184,8 @@ FocusScope {
                 anchors.fill: parent
                 visible: viewer.shown && viewer.file?.kind === "video"
                 file: viewer.file
+                opacity: turn.level
+                transform: Translate { x: (1 - turn.level) * 60 * viewer.heading }
                 muted: viewer.muted
                 volume: viewer.volume
                 onVolumeWanted: (volume, muted) => {
@@ -260,6 +275,9 @@ FocusScope {
                     url: frame.modelData.thumb
                     video: frame.modelData.kind === "video"
                     opacity: frame.index === viewer.index || over.hovered ? 1 : 0.55
+                    scale: !Theme.animated ? 1 : frame.index === viewer.index ? 1 : over.hovered ? 0.98 : 0.92
+                    Behavior on opacity { NumberAnimation { duration: Theme.normal } }
+                    Behavior on scale { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
                 }
                 Rectangle { anchors.fill: parent; radius: Theme.radiusS + 1; color: "transparent"; border { width: frame.index === viewer.index ? 2 : 0; color: Theme.dark ? Theme.accent : Theme.onMedia } }
                 HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }

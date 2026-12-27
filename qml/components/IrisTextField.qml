@@ -20,11 +20,30 @@ T.TextField {
     font.pixelSize: Theme.fontBody
     selectByMouse: true
     Accessible.name: label
+    transform: Translate { id: nudge }
+    onInvalidChanged: if (invalid && Theme.animated) shake.restart()
+
+    SequentialAnimation {
+        id: shake
+        NumberAnimation { target: nudge; property: "x"; to: -6; duration: 45 }
+        NumberAnimation { target: nudge; property: "x"; to: 5; duration: 70 }
+        NumberAnimation { target: nudge; property: "x"; to: -3; duration: 60 }
+        NumberAnimation { target: nudge; property: "x"; to: 0; duration: 50 }
+    }
 
     background: Rectangle {
         radius: Theme.radiusM
         color: Theme.surface
         border { width: field.activeFocus ? 2 : 1; color: field.invalid ? Theme.danger : field.activeFocus ? Theme.focus : Theme.border }
+        Behavior on border.color { ColorAnimation { duration: Theme.fast } }
+        Rectangle {
+            anchors { fill: parent; margins: -3 }
+            radius: parent.radius + 3
+            color: "transparent"
+            border { width: 3; color: Qt.alpha(field.invalid ? Theme.danger : Theme.focus, 0.28) }
+            opacity: field.activeFocus ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Theme.normal } }
+        }
     }
     IrisText {
         visible: !field.text && !field.preeditText

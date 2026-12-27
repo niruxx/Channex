@@ -16,7 +16,10 @@ T.Switch {
         border { width: control.checked ? 0 : 1; color: Theme.border }
         Behavior on color { ColorAnimation { duration: Theme.normal } }
         Rectangle {
-            width: 18
+            // Stretches towards where it will go.
+            width: control.down && Theme.animated ? 23 : 18
+            Behavior on width { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: Theme.normal } }
             height: 18
             radius: 9
             x: 3 + control.visualPosition * (parent.width - width - 6)

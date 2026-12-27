@@ -51,6 +51,9 @@ Item {
             name: "chat"
             size: bar.tight ? 24 : 30
             color: Theme.accent
+            rotation: Theme.animated && logoHover.hovered ? -12 : 0
+            Behavior on rotation { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 4 } }
+            HoverHandler { id: logoHover }
         }
         Row {
             visible: !bar.tight

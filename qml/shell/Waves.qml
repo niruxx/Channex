@@ -9,6 +9,28 @@ Item {
     property bool rising: false
     property real strength: Theme.classic ? 0.35 : 1
 
+    /// The waves roll while something loads, and rest otherwise: moving all
+    /// the time would redraw the window all the time.
+    readonly property bool busy: App.catalog.loading || App.feed.loading
+    property real phase: 0
+
+    function roll() {
+        if (Theme.animated && visible && !swell.running)
+            swell.start()
+    }
+    onBusyChanged: if (busy) roll()
+    Connections { target: App; function onPageChanged() { waves.roll() } }
+    // Ends where it began, so it never stops mid-wave.
+    NumberAnimation {
+        id: swell
+        target: waves
+        property: "phase"
+        from: 0
+        to: 2 * Math.PI
+        duration: 2400
+        onFinished: if (waves.busy) waves.roll()
+    }
+
     clip: true
     Accessible.ignored: true
 
@@ -22,6 +44,7 @@ Item {
             readonly property real base: h * (waves.rising ? 0.42 + index * 0.13 : 0.18 + index * 0.17)
 
             anchors.fill: parent
+            transform: Scale { origin.y: wave.h; yScale: 1 + 0.16 * Math.sin(waves.phase * (1 + wave.index % 3)) }
             preferredRendererType: Shape.CurveRenderer
             opacity: (Theme.dark ? 0.24 : 0.17) * waves.strength
             ShapePath {

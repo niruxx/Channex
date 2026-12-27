@@ -25,6 +25,22 @@ Item {
         radius: thumb.radius
         color: Theme.surface
         visible: !thumb.ready || thumb.fit
+        // Breathes while the picture is on its way.
+        Rectangle {
+            id: pulse
+            anchors.fill: parent
+            radius: parent.radius
+            color: Theme.text
+            opacity: 0
+            visible: picture.status === Image.Loading
+            SequentialAnimation {
+                running: pulse.visible && Theme.animated
+                loops: Animation.Infinite
+                onStopped: pulse.opacity = 0
+                NumberAnimation { target: pulse; property: "opacity"; to: 0.1; duration: 550; easing.type: Easing.InOutSine }
+                NumberAnimation { target: pulse; property: "opacity"; to: 0; duration: 550; easing.type: Easing.InOutSine }
+            }
+        }
     }
     IrisIcon {
         anchors.centerIn: parent
@@ -48,7 +64,9 @@ Item {
                   + Desktop.encoded(thumb.url)
                 : ""
         opacity: status === Image.Ready ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.normal } }
+        scale: status === Image.Ready || !Theme.animated ? 1 : 0.94
+        Behavior on opacity { NumberAnimation { duration: Theme.slow } }
+        Behavior on scale { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic } }
     }
     Rectangle {
         visible: thumb.video && !thumb.hidden

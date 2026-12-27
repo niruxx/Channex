@@ -67,6 +67,14 @@ Item {
         opacity: post.flash * 0.2
     }
     Rectangle {
+        anchors { fill: parent; leftMargin: 6; rightMargin: 6; topMargin: 2; bottomMargin: 2 }
+        radius: Theme.radiusM
+        color: Theme.text
+        opacity: postHover.hovered ? 0.03 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.normal } }
+        HoverHandler { id: postHover; enabled: !post.preview }
+    }
+    Rectangle {
         visible: post.found
         width: 3
         height: parent.height - 12
@@ -173,6 +181,8 @@ Item {
                             url: file.modelData.thumb
                             hidden: file.concealed
                             video: file.modelData.kind === "video"
+                            scale: !Theme.animated || post.preview ? 1 : press.pressed ? 0.97 : over.hovered ? 1.02 : 1
+                            Behavior on scale { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
                             activeFocusOnTab: !post.preview
                             Accessible.role: Accessible.Button
                             Accessible.name: file.concealed ? qsTr("Hidden image, press to show") : qsTr("Open %1").arg(file.modelData.name)
@@ -187,8 +197,8 @@ Item {
                                     post.fileActivated(file.index)
                             }
                             HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
-                            TapHandler { onTapped: thumb.open() }
-                            Rectangle { anchors.fill: parent; radius: Theme.radiusS; color: "transparent"; border { width: over.hovered ? 1 : 0; color: Theme.accent } }
+                            TapHandler { id: press; onTapped: thumb.open() }
+                            Rectangle { anchors.fill: parent; radius: Theme.radiusS; color: "transparent"; border { width: 1; color: Theme.accent } opacity: over.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.fast } } }
                             IrisTooltip { text: file.modelData.name + (post.compact ? "\n" + file.modelData.details : ""); visible: over.hovered && !post.preview; delay: 700 }
                         }
                         IrisText {

@@ -35,6 +35,7 @@ Rectangle {
         const index = feed.model.indexOf(id)
         if (index < 0)
             return false
+        glide.stop()
         list.cancelFlick()
         list.currentIndex = index
         list.positionViewAtIndex(index, ListView.Beginning)
@@ -69,8 +70,25 @@ Rectangle {
         return show(to, true)
     }
 
-    function toStart() { list.positionViewAtBeginning() }
+    function toStart() {
+        glide.stop()
+        list.positionViewAtBeginning()
+    }
+    /// Scrolls smoothly; pressing again adds to where it was going.
+    function scrollBy(distance) {
+        const from = glide.running ? glide.to : list.contentY
+        const last = Math.max(list.originY, list.originY + list.contentHeight + list.bottomMargin - list.height)
+        const to = Math.max(list.originY, Math.min(last, from + distance))
+        glide.stop()
+        if (Theme.animated) {
+            glide.to = to
+            glide.start()
+        } else {
+            list.contentY = to
+        }
+    }
     function toEnd() {
+        glide.stop()
         list.positionViewAtEnd()
         list.forceLayout()
         list.positionViewAtEnd()
@@ -100,6 +118,19 @@ Rectangle {
         App.viewerRequested(feed.files, first + index)
     }
 
+    NumberAnimation { id: glide; target: list; property: "contentY"; duration: Theme.normal; easing.type: Easing.OutCubic }
+    /// Posts from this one on came with the last refresh.
+    property int freshFrom: -1
+    NumberAnimation {
+        id: fresh
+        property real level: 0
+        target: fresh
+        property: "level"
+        from: 1
+        to: 0
+        duration: 2200
+        easing.type: Easing.InQuad
+    }
     SequentialAnimation {
         id: fade
         property real level: 0
@@ -131,12 +162,18 @@ Rectangle {
                 else
                     list.positionViewAtBeginning()
                 App.targetPost = ""
+                arrival.play()
+            } else if (added > 0) {
+                pane.freshFrom = pane.feed.postCount - added
+                fresh.restart()
             }
             if (search.text)
                 pane.matches = pane.feed.find(search.text)
         }
         function onThreadChanged() {
             pane.shownKey = ""
+            pane.freshFrom = -1
+            glide.stop()
             pane.revealed = {}
             pane.spoilers = {}
             pane.jumps = []
@@ -309,6 +346,8 @@ Rectangle {
                 Accessible.role: Accessible.List
                 Accessible.name: qsTr("Posts")
                 T.ScrollBar.vertical: IrisScrollBar {}
+                Arrival { id: arrival; view: list }
+                onMovementStarted: glide.stop()
                 onMovementEnded: pane.rememberPosition()
                 onContentYChanged: remember.restart()
                 onActiveFocusChanged: if (activeFocus) App.reading = true
@@ -324,8 +363,7 @@ Rectangle {
                     else if (event.key === Qt.Key_End)
                         pane.toEnd()
                     else if (moves[event.key]) {
-                        contentY += moves[event.key]
-                        returnToBounds()
+                        pane.scrollBy(moves[event.key])
                     } else
                         return
                     event.accepted = true
@@ -343,7 +381,8 @@ Rectangle {
                     sensitive: pane.site?.nsfw ?? false
                     revealed: pane.revealed[key] ?? {}
                     spoilersShown: pane.spoilers[key] === true
-                    flash: pane.flashing === key ? fade.level : 0
+                    flash: Math.max(pane.flashing === key ? fade.level : 0, pane.freshFrom >= 0 && index >= pane.freshFrom ? fresh.level : 0)
+                    opacity: arrival.levelOf(entry)
                     found: pane.match >= 0 && pane.matches[pane.match] === key
                     onLinkActivated: link => { quotePreview.close(); App.openLink(link) }
                     onLinkHovered: link => quotePreview.hover(link)
@@ -368,7 +407,11 @@ Rectangle {
                 onAction: pane.feed.refresh()
             }
             IrisButton {
+                id: jumpBackButton
                 objectName: "jumpBack"
+                opacity: jumpIn.level
+                transform: Translate { y: (1 - jumpIn.level) * 20 }
+                Entrance { id: jumpIn; target: jumpBackButton }
                 visible: pane.jumps.length > 0
                 anchors { right: parent.right; bottom: parent.bottom; margins: 18 }
                 iconName: "undo"
@@ -425,6 +468,12 @@ Rectangle {
         y: at.y + height + 24 < pane.height ? at.y + 18 : Math.max(8, at.y - height - 14)
         // A popup that closes on Escape turns the window's shortcuts off.
         closePolicy: T.Popup.NoAutoClose
+        transformOrigin: T.Popup.Center
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.fast }
+            NumberAnimation { property: "scale"; from: Theme.animated ? 0.94 : 1; to: 1; duration: Theme.normal; easing.type: Easing.OutCubic }
+        }
+        exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.fast } }
         background: Rectangle { color: Theme.elevated; radius: Theme.radiusM; border.color: Theme.accent }
         contentItem: Item {
             clip: true

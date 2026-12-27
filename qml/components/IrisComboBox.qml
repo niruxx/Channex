@@ -42,6 +42,8 @@ T.ComboBox {
         x: combo.width - width - 9
         anchors.verticalCenter: parent.verticalCenter
         name: "chevron-down"
+        rotation: combo.popup.visible ? 180 : 0
+        Behavior on rotation { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
         size: 14
     }
     background: Rectangle {
@@ -49,7 +51,10 @@ T.ComboBox {
         color: combo.plain
                ? (combo.hovered || combo.down ? Theme.hover : "transparent")
                : Theme.mix(Theme.surface, Theme.text, combo.hovered ? 0.07 : 0)
-        border { width: combo.plain ? 0 : 1; color: Theme.border }
+        border { width: combo.plain ? 0 : 1; color: combo.popup.visible ? Theme.accent : Theme.border }
+        Behavior on color { ColorAnimation { duration: Theme.fast } }
+        Behavior on border.color { ColorAnimation { duration: Theme.fast } }
+        PressGlow { control: combo }
         FocusRing { control: combo }
     }
     delegate: T.ItemDelegate {
@@ -65,7 +70,8 @@ T.ComboBox {
         Accessible.name: modelData.name
         contentItem: Item {
             IrisText {
-                x: 10
+                x: option.highlighted && Theme.animated ? 13 : 10
+                Behavior on x { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
                 width: parent.width - 40
                 anchors.verticalCenter: parent.verticalCenter
                 text: option.modelData.name
@@ -81,6 +87,7 @@ T.ComboBox {
         background: Rectangle {
             radius: Theme.radiusS
             color: option.highlighted ? Theme.selected : "transparent"
+            Behavior on color { ColorAnimation { duration: Theme.fast } }
         }
     }
     popup: T.Popup {
@@ -89,6 +96,12 @@ T.ComboBox {
         height: Math.min(contentItem.implicitHeight + 10, (combo.Window.height || 600) - 24)
         padding: 5
         margins: 8
+        transformOrigin: T.Popup.Top
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.fast }
+            NumberAnimation { property: "scale"; from: Theme.animated ? 0.94 : 1; to: 1; duration: Theme.normal; easing.type: Easing.OutCubic }
+        }
+        exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.fast } }
         contentItem: ListView {
             clip: true
             implicitHeight: contentHeight

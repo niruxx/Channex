@@ -59,6 +59,9 @@ Rectangle {
             boundsBehavior: Flickable.StopAtBounds
             topMargin: 6
             bottomMargin: 20
+            onVisibleChanged: if (visible) arrival.play()
+            Arrival { id: arrival; view: jobs }
+            displaced: Transition { NumberAnimation { property: "y"; duration: Theme.slow; easing.type: Easing.OutCubic } }
             T.ScrollBar.vertical: IrisScrollBar {}
             Accessible.role: Accessible.List
             Accessible.name: qsTr("Downloads")
@@ -73,6 +76,11 @@ Rectangle {
                 objectName: "job-" + model.key
                 width: ListView.view.width
                 height: card.implicitHeight + 24
+                opacity: arrival.levelOf(job)
+                clip: opening.running
+                Behavior on height { enabled: opening.running; NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
+                // Only for opening and closing the file list.
+                Timer { id: opening; interval: Theme.normal + 60 }
                 Accessible.role: Accessible.ListItem
                 Accessible.name: model.label + ", " + model.summary
 
@@ -134,6 +142,12 @@ Rectangle {
                             radius: parent.radius
                             color: Theme.accent
                             Behavior on width { NumberAnimation { duration: Theme.normal } }
+                            SequentialAnimation on opacity {
+                                running: job.active && jobs.visible && Theme.animated
+                                loops: Animation.Infinite
+                                NumberAnimation { to: 0.6; duration: 700; easing.type: Easing.InOutSine }
+                                NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine }
+                            }
                         }
                     }
                     IrisButton {
@@ -143,7 +157,11 @@ Rectangle {
                         implicitHeight: 28
                         iconName: job.expanded ? "chevron-up" : "chevron-down"
                         text: job.model.total === 1 ? qsTr("1 File") : qsTr("%1 Files").arg(job.model.total)
-                        onClicked: job.expanded = !job.expanded
+                        onClicked: {
+                            if (Theme.animated)
+                                opening.restart()
+                            job.expanded = !job.expanded
+                        }
                     }
                     ListView {
                         visible: job.expanded

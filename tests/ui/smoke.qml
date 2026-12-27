@@ -226,6 +226,49 @@ QtObject {
         legacy: [
             { name: "imported", until: () => text("toast").startsWith("Imported"), then: () => { check(item("welcomeNext") === null, "no tour"); same(App.bookmarks.model.count, 1, "bookmark"); same(Backend.settings.accentColor, "#6ee7c9", "accent"); same(saved().hiddenBoards["4chan"].length, 2, "hidden boards"); shot("imported") } }
         ],
+        // Also passes with the desktop's reduced motion on, when nothing moves.
+        motion: [
+            { name: "ready", until: () => App.catalog.total === 60, wait: 1200, then: () => {
+                scratch.frames = 0
+                scratch.dimmest = 1
+                app.frameSwapped.connect(() => {
+                    scratch.frames++
+                    const row = item("catalogView")?.itemAtIndex(3)
+                    scratch.dimmest = Math.min(scratch.dimmest, row?.opacity ?? 1)
+                })
+                dev.log("INFO  animated: " + Theme.animated)
+            } },
+            { name: "rows arrive", act: () => App.openBoard("mock", "g"), until: () => App.catalog.board === "g" && App.catalog.total > 0, wait: 900, then: () => {
+                check(Theme.animated ? scratch.dimmest < 0.9 : scratch.dimmest === 1, "faded in from " + scratch.dimmest)
+                same(item("catalogView").itemAtIndex(3).opacity, 1, "all there in the end")
+                click("view-grid")
+            } },
+            { name: "cards midway", wait: 130, then: () => shot("cards-midway") },
+            { name: "a card lifts", wait: 700, act: () => scratch.key = App.catalog.model.get(1).key, then: () => dev.hover(item("thread-" + scratch.key)) },
+            { name: "lifted", wait: 400, then: () => { same(item("thread-" + scratch.key).scale, Theme.animated ? 1.02 : 1, "scale"); shot("hover"); click("view-list") } },
+            { name: "open a thread", act: () => App.openThread("mock", "3", "994610"), until: () => App.feed.postCount > 0, wait: 900, then: () => {
+                const list = item("postList")
+                list.forceActiveFocus()
+                scratch.y = list.contentY
+                dev.key("Down")
+                dev.key("Down")
+                check(Theme.animated ? list.contentY < scratch.y + 140 : list.contentY === scratch.y + 140, "on its way")
+            } },
+            { name: "scrolled by keys", wait: 400, then: () => { same(item("postList").contentY, scratch.y + 140, "both presses count"); dev.key("Home"); check(item("postList").atYBeginning, "Home is at once"); click("file-994610-0") } },
+            { name: "zoom", until: () => item("imageStage")?.ready ?? false, wait: 500, then: () => {
+                const canvas = item("imageStage").shown.parent
+                scratch.width = canvas.width
+                dev.key("+")
+                check(Theme.animated ? canvas.width < scratch.width * 1.2 : Math.abs(canvas.width - scratch.width * 1.25) < 1, "smooth")
+            } },
+            { name: "zoomed", wait: 400, then: () => { const c = item("imageStage").shown.parent; check(Math.abs(c.width - scratch.width * 1.25) < 1, "exact size"); check(Math.abs(c.x + c.width / 2 - item("imageStage").width / 2) < 1, "still centered"); dev.key("Right") } },
+            { name: "next file midway", wait: 60, then: () => shot("viewer-midway") },
+            { name: "viewer closes", act: () => dev.key("Escape"), until: () => item("viewer") === null, then: () => App.aboutRequested() },
+            { name: "dialog midway", wait: 90, then: () => shot("dialog-midway") },
+            { name: "dialog closes", wait: 400, then: () => dev.key("Escape") },
+            { name: "comes to rest", wait: 3500, then: () => scratch.frames = 0 },
+            { name: "nothing redraws at rest", wait: 1000, then: () => check(scratch.frames <= 3, scratch.frames + " frames in a second") }
+        ],
         corrupt: [
             { name: "says so", until: () => text("toast").includes("couldn't be read"), then: () => shot("corrupt") }
         ],

@@ -23,7 +23,12 @@ IrisDialog {
         open()
     }
 
+    onPageChanged: turn.play()
     ColumnLayout {
+        id: sheet
+        opacity: turn.level
+        transform: Translate { x: (1 - turn.level) * 28 }
+        Entrance { id: turn; target: sheet; automatic: false }
         Layout.fillWidth: true
         Layout.minimumHeight: 270
         spacing: Theme.spaceM
@@ -67,7 +72,15 @@ IrisDialog {
         spacing: 7
         Repeater {
             model: dialog.pages.length
-            Rectangle { required property int index; width: 7; height: 7; radius: 3.5; color: index === dialog.page ? Theme.accent : Theme.border }
+            Rectangle {
+                required property int index
+                width: index === dialog.page ? 20 : 7
+                height: 7
+                radius: 3.5
+                color: index === dialog.page ? Theme.accent : Theme.border
+                Behavior on width { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation { duration: Theme.slow } }
+            }
         }
     }
 

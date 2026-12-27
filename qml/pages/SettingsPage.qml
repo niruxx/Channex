@@ -42,8 +42,12 @@ Rectangle {
         color: Qt.alpha(Theme.border, 0.6)
     }
     component Section: ColumnLayout {
+        id: section
         property string name
         visible: App.settingsSection === name
+        opacity: sectionIn.level
+        transform: Translate { y: (1 - sectionIn.level) * 14 }
+        Entrance { id: sectionIn; target: section }
         Layout.fillWidth: true
         spacing: Theme.spaceM
     }
