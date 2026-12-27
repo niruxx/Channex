@@ -1,26 +1,46 @@
 <p align="center">
-  <img src="data/branding/channex-icon.png" width="128" height="128" alt="Channex app icon">
+  <img src="data/branding/banner.svg" width="100%" alt="Channex: imageboards, in a fast native desktop app">
 </p>
 
-# Channex
+<p align="center">
+  <a href="https://github.com/niruxx/Channex/releases"><b>Download</b></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#installing">Installing</a> ·
+  <a href="#building">Building</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-A native desktop app for browsing imageboards: 4chan, 8kun, Lainchan,
-Safebooru, Gelbooru, Danbooru, Yandere, Konachan, and any other site with
-a 4chan-compatible API (vichan) or running LynxChan. The interface, **Iris**,
-is Qt 6 / QML on top of a Rust core, and looks the same on every desktop.
+Channex is a native desktop app for browsing imageboards: 4chan, 8kun,
+Lainchan, Safebooru, Gelbooru, Danbooru, Yandere, Konachan, and any other
+site with a 4chan-compatible API (vichan) or running LynxChan. Its
+interface, **Iris**, is Qt 6 / QML on top of a Rust core, and looks the same
+on every desktop.
 
-Linux is the main platform. Windows support is planned (see
-[ROADMAP.md](ROADMAP.md)).
+> **0.3.0-rc1 is a release candidate**, the first version with Iris. Please
+> [report](https://github.com/niruxx/Channex/issues) anything that breaks.
+> The last stable version is
+> [0.2.0](https://github.com/niruxx/Channex/releases/tag/0.2.0).
 
 ![Boards, a board's threads and an open thread side by side](screenshots/thread.png)
 
-| Catalog as a grid | Settings | Classic themes |
-|---|---|---|
-| ![A catalog as a grid of cards](screenshots/catalog.png) | ![The Appearance settings](screenshots/preferences.png) | ![A thread in the Yotsuba theme](screenshots/skins.png) |
+| Catalog as a grid | Media viewer |
+|---|---|
+| ![A catalog as a grid of cards](screenshots/catalog.png) | ![An image filling the window, with a filmstrip below](screenshots/viewer.png) |
+| **Settings** | **Classic themes** |
+| ![The Appearance settings](screenshots/preferences.png) | ![A thread in the Yotsuba theme](screenshots/skins.png) |
 
 (The pictures show the test suite's made-up site.)
 
+<img src="data/branding/animated/divider.svg" width="100%" alt="">
+
 ## Features
+
+| | | |
+|---|---|---|
+| <img src="data/branding/animated/panes.svg" width="48" alt=""><br>**Three panes**<br>Boards, threads and the open thread, side by side | <img src="data/branding/animated/threads.svg" width="48" alt=""><br>**Real threads**<br>Quote previews, reply lists, search and jumps back | <img src="data/branding/animated/viewer.svg" width="48" alt=""><br>**Media viewer**<br>Images, GIFs and streamed videos, full-window |
+| <img src="data/branding/animated/bookmarks.svg" width="48" alt=""><br>**Bookmarks**<br>They count new replies since you last looked | <img src="data/branding/animated/downloads.svg" width="48" alt=""><br>**Downloads**<br>Pick files from a thread, with progress and retries | <img src="data/branding/animated/themes.svg" width="48" alt=""><br>**Themes**<br>Dark, light, your desktop's colors, or five classics |
+
+### In detail
 
 - **Three panes:** boards, threads and the open thread side by side. Each
   can be resized or hidden, and narrow windows show one at a time.
@@ -54,6 +74,8 @@ Linux is the main platform. Windows support is planned (see
   accent; any accent color; five classic imageboard skins (Yotsuba, Yotsuba B,
   Futaba, Photon, Burichan). Party hats on post images every October 1st,
   4chan's birthday (can be turned off).
+- **Motion:** controls, lists, pages and dialogs are animated, and stay still
+  if your desktop asks for reduced motion.
 - **Storage:** the image cache can be cleared by hand, on a schedule, or
   kept under a size limit. Videos stream and are never stored.
 - **Keyboard:** Ctrl+F search, F5 refresh, Ctrl+D bookmark, F9 sidebar,
@@ -63,7 +85,8 @@ Linux is the main platform. Windows support is planned (see
 
 ### Not yet
 
-- **Windows** builds are the last item on the roadmap.
+- **Windows** builds are the last item on the [roadmap](ROADMAP.md). Linux is
+  the main platform.
 - **8chan.moe** isn't supported: its API now blocks apps that aren't
   web browsers.
 
@@ -77,10 +100,11 @@ use or install the Flatpak.
 
 | Distro | Install |
 |---|---|
-| Arch | `sudo pacman -U channex-0.2.0-1-x86_64.pkg.tar.zst` |
-| Debian | `sudo apt install ./channex_0.2.0-1_amd64.deb` |
-| Fedora | `sudo dnf install ./channex-0.2.0-1.fc43.x86_64.rpm` |
-| AppImage | `chmod +x Channex-0.2.0-x86_64.AppImage && ./Channex-0.2.0-x86_64.AppImage` |
+| Arch | `sudo pacman -U channex-0.3.0rc1-1-x86_64.pkg.tar.zst` |
+| Debian | `sudo apt install ./channex_0.3.0.rc1-1_amd64.deb` |
+| Fedora | `sudo dnf install ./channex-0.3.0.rc1-1.fc43.x86_64.rpm` |
+| Flatpak | `flatpak install --user ./channex.flatpak` |
+| AppImage | `chmod +x Channex-0.3.0-rc1-x86_64.AppImage && ./Channex-0.3.0-rc1-x86_64.AppImage` |
 
 Videos play through Qt Multimedia's FFmpeg backend, which these packages
 bring in. The AppImage brings
@@ -140,6 +164,11 @@ flatpak-builder --user --install --force-clean packaging/flatpak/build-dir \
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds the
 Arch, Debian, Fedora, AppImage, and Flatpak artifacts and attaches them to the release.
+Tags with a hyphen, like `v0.3.0-rc1`, become pre-releases.
+
+The pictures above are taken by
+`tests/ui/run.sh tests/ui/screenshots.qml screenshots`, which leaves them in
+`target/uitest/screenshots/shots/`.
 
 ## Development
 
