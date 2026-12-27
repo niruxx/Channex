@@ -98,6 +98,18 @@ fn settings_are_checked_saved_and_announced() {
 }
 
 #[test]
+fn events_at_the_same_moment_all_arrive() {
+    let dir = tempfile::tempdir().unwrap();
+    let (state, rx) = open_state(dir.path());
+    std::thread::scope(|scope| {
+        for _ in 0..8 {
+            scope.spawn(|| (0..500).for_each(|_| state.downloads().clear_finished()));
+        }
+    });
+    assert_eq!(rx.try_iter().count(), 8 * 500);
+}
+
+#[test]
 fn boards_load_and_fall_back() {
     let dir = tempfile::tempdir().unwrap();
     let mock = MockSite::start();

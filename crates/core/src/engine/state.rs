@@ -58,19 +58,25 @@ pub struct BoardList {
 }
 
 /// Returns `false` once it no longer wants events.
-type Listener = Box<dyn Fn(&Event) -> bool + Send>;
+type Listener = Arc<Mutex<dyn Fn(&Event) -> bool + Send>>;
 
 #[derive(Default)]
 struct Listeners(Mutex<Vec<Listener>>);
 
 impl Listeners {
     fn emit(&self, event: &Event) {
-        // Called without the lock held, so a listener may add another.
-        let mut listeners = std::mem::take(&mut *self.0.lock().unwrap());
-        listeners.retain(|listener| listener(event));
-        let mut current = self.0.lock().unwrap();
-        listeners.append(&mut current);
-        *current = listeners;
+        // Called without the list locked, so a listener may add another. The
+        // list itself stays in place: another thread's event at the same
+        // moment has to find it.
+        let listeners = self.0.lock().unwrap().clone();
+        let gone: Vec<_> = listeners
+            .iter()
+            .filter(|l| !l.lock().unwrap()(event))
+            .collect();
+        if !gone.is_empty() {
+            let mut current = self.0.lock().unwrap();
+            current.retain(|l| !gone.iter().any(|g| Arc::ptr_eq(g, l)));
+        }
     }
 }
 
@@ -136,7 +142,7 @@ impl State {
     /// Calls `listener` for every change until it returns `false`.
     pub fn subscribe(&self, listener: impl Fn(&Event) -> bool + Send + 'static) {
         let mut listeners = self.listeners.0.lock().unwrap();
-        listeners.push(Box::new(listener));
+        listeners.push(Arc::new(Mutex::new(listener)));
     }
 
     fn store(&self) -> MutexGuard<'_, Store> {

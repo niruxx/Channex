@@ -103,8 +103,9 @@ fn serve(stream: TcpStream, shared: &Shared) {
     };
     // Long enough for parallel requests to overlap.
     std::thread::sleep(Duration::from_millis(15));
-    answer(stream, reply, range);
+    // Before answering: the client may ask for the next file right after.
     shared.active.fetch_sub(1, Ordering::SeqCst);
+    answer(stream, reply, range);
 }
 
 fn answer(mut out: TcpStream, reply: Option<Reply>, range: Option<usize>) {
