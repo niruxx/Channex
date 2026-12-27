@@ -23,6 +23,8 @@ Flow {
         implicitWidth: 28
         implicitHeight: 28
         hoverEnabled: true
+        scale: !Theme.animated ? 1 : down ? 0.88 : hovered ? 1.15 : 1
+        Behavior on scale { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutBack } }
         Accessible.role: Accessible.RadioButton
         Accessible.name: tip
         Accessible.checked: selected

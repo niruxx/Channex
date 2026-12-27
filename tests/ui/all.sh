@@ -6,7 +6,7 @@
 # Logs and screenshots go to target/uitest/. JOBS sets how many run at once.
 set -eu
 cd "$(dirname "$0")/../.."
-[ $# -gt 0 ] || set -- browse library viewer sites settings layout desktop fresh legacy corrupt
+[ $# -gt 0 ] || set -- browse library viewer sites settings layout motion desktop fresh legacy corrupt
 mkdir -p target/uitest
 
 if [ -z "${INNER:-}" ]; then

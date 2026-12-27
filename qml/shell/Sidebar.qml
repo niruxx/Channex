@@ -14,6 +14,7 @@ Rectangle {
     signal navigated()
 
     color: Theme.sidebar
+    Behavior on color { ColorAnimation { duration: Theme.slow } }
 
     function loadTags() {
         tags = booru ? Backend.tags(App.siteId) : []
@@ -150,6 +151,13 @@ Rectangle {
             Accessible.name: qsTr("Boards")
             T.ScrollBar.vertical: IrisScrollBar {}
 
+            Arrival { id: arrival; view: boardList }
+            Connections {
+                target: App.boards.model
+                // Not while filtering, which would flicker with every letter.
+                function onModelReset() { if (!App.boards.filter) arrival.play() }
+            }
+
             function open(code) {
                 App.openBoard(App.siteId, code)
                 sidebar.navigated()
@@ -166,6 +174,8 @@ Rectangle {
 
                 width: ListView.view.width
                 implicitHeight: row.implicitHeight
+                opacity: arrival.levelOf(cell)
+                transform: Translate { x: (cell.opacity - 1) * 16 }
                 IrisNavigationItem {
                     id: row
                     objectName: "board-" + cell.key

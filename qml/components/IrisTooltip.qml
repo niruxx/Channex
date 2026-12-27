@@ -26,6 +26,10 @@ T.ToolTip {
         radius: Theme.radiusS
         border.color: Theme.border
     }
-    enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.fast } }
+    transformOrigin: T.Popup.Top
+    enter: Transition {
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.fast }
+        NumberAnimation { property: "scale"; from: Theme.animated ? 0.94 : 1; to: 1; duration: Theme.normal; easing.type: Easing.OutCubic }
+    }
     exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.fast } }
 }

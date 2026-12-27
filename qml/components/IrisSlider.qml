@@ -26,6 +26,9 @@ T.Slider {
         width: slider.hovered || slider.pressed || slider.visualFocus ? 14 : 10
         height: width
         radius: width / 2
+        scale: slider.pressed && Theme.animated ? 1.2 : 1
+        Behavior on width { NumberAnimation { duration: Theme.fast } }
+        Behavior on scale { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutBack } }
         color: Theme.onMedia
         FocusRing { control: slider; radius: width / 2 }
     }

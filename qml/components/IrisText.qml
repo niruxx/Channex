@@ -7,5 +7,6 @@ Text {
     textFormat: Text.PlainText
     color: Theme.text
     font.pixelSize: Theme.fontBody
+    Behavior on color { ColorAnimation { duration: Theme.fast } }
     elide: wrapMode === Text.NoWrap ? Text.ElideRight : Text.ElideNone
 }

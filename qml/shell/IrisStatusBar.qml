@@ -44,9 +44,14 @@ Rectangle {
         IrisIcon { visible: bar.status[0] !== ""; name: bar.status[0]; size: 15; color: Theme.accent }
         IrisLoadingIndicator { size: 14; running: bar.status[0] === "" }
         IrisText {
+            id: statusLine
             objectName: "statusText"
             Layout.fillWidth: true
             text: bar.status[1]
+            opacity: news.level
+            transform: Translate { y: (1 - news.level) * 8 }
+            onTextChanged: if (App.page !== "downloads") news.play()
+            Entrance { id: news; target: statusLine; automatic: false }
             color: Theme.textSecondary
             font.pixelSize: Theme.fontSmall
             Accessible.role: Accessible.StatusBar

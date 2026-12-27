@@ -21,6 +21,9 @@ T.Button {
     focusPolicy: Qt.StrongFocus
     opacity: enabled ? 1 : 0.45
     hoverEnabled: true
+    scale: down && Theme.animated ? 0.96 : 1
+    Behavior on scale { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutBack } }
+    Behavior on opacity { NumberAnimation { duration: Theme.normal } }
     Accessible.name: text
 
     readonly property color ink: primary ? Theme.accentText : danger ? Theme.danger : flat_ ? Theme.accent : Theme.text
@@ -39,6 +42,8 @@ T.Button {
                 name: button.iconName
                 color: button.ink
                 size: 16
+                rotation: Theme.animated && button.hovered && button.iconName === "plus" ? 90 : 0
+                Behavior on rotation { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
             }
             IrisText {
                 id: label
@@ -60,6 +65,7 @@ T.Button {
                  : Theme.mix(Theme.surface, Theme.text, button.down ? 0.12 : button.hovered ? 0.07 : 0)
         border { width: button.primary || button.flat_ ? 0 : 1; color: Theme.border }
         Behavior on color { ColorAnimation { duration: Theme.fast } }
+        PressGlow { control: button; ink: button.primary ? Theme.accentText : Theme.accent }
         FocusRing { control: button }
     }
     IrisTooltip {

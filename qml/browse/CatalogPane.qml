@@ -96,6 +96,16 @@ Rectangle {
                 radius: Theme.radiusM
                 color: "transparent"
                 border.color: Theme.border
+                // Slides to the view that's chosen.
+                Rectangle {
+                    x: modes.x + Math.max(0, ["list", "grid", "compact"].indexOf(pane.view)) * 30
+                    y: modes.y
+                    width: 30
+                    height: modes.height
+                    radius: Theme.radiusM - 2
+                    color: Theme.selected
+                    Behavior on x { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 1.1 } }
+                }
                 Row {
                     id: modes
                     anchors.centerIn: parent
@@ -117,7 +127,6 @@ Rectangle {
                             active: pane.view === modelData.id
                             ink: active ? Theme.text : Theme.textSecondary
                             onClicked: Backend.setSetting("catalogViewMode", modelData.id)
-                            Rectangle { z: -1; anchors.fill: parent; radius: Theme.radiusM - 2; color: Theme.selected; visible: mode.active }
                         }
                     }
                 }
@@ -128,6 +137,8 @@ Rectangle {
             id: search
             objectName: "catalogSearchField"
             visible: pane.searching
+            opacity: searchIn.level
+            Entrance { id: searchIn; target: search }
             Layout.fillWidth: true
             Layout.margins: Theme.spaceM
             Layout.topMargin: Theme.spaceXs
@@ -282,6 +293,12 @@ Rectangle {
         id: listView
         ListView {
             id: rows
+            Arrival { id: arrival; view: rows; Component.onCompleted: play() }
+            Connections {
+                target: pane.catalog.model
+                // Not while searching, which would flicker with every pause.
+                function onModelReset() { if (!pane.catalog.query) arrival.play() }
+            }
             objectName: "catalogView"
             clip: true
             model: pane.catalog.model
@@ -302,6 +319,8 @@ Rectangle {
                 required property var model
                 width: ListView.view.width
                 height: Math.round(116 * Math.max(1, Theme.textScale))
+                opacity: arrival.levelOf(cell)
+                transform: Translate { y: (1 - cell.opacity) * 18 }
                 Rectangle {
                     visible: cell.index > 0
                     x: Theme.spaceM
@@ -326,6 +345,12 @@ Rectangle {
         id: gridView
         GridView {
             id: cards
+            Arrival { id: arrival; view: cards; Component.onCompleted: play() }
+            Connections {
+                target: pane.catalog.model
+                // Not while searching, which would flicker with every pause.
+                function onModelReset() { if (!pane.catalog.query) arrival.play() }
+            }
             objectName: "catalogView"
             readonly property bool compact: pane.view === "compact"
             readonly property int columns: Math.max(2, Math.floor((width - 14) / (compact ? 132 : 186)))
@@ -351,6 +376,8 @@ Rectangle {
                 required property var model
                 width: GridView.view.cellWidth
                 height: GridView.view.cellHeight
+                opacity: arrival.levelOf(tile)
+                transform: Translate { y: (1 - tile.opacity) * 18 }
                 IrisThreadItem {
                     objectName: "thread-" + tile.model.key
                     anchors { fill: parent; margins: 4 }

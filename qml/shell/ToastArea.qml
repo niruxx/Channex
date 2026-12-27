@@ -18,8 +18,9 @@ Rectangle {
     border.color: Theme.border
     visible: opacity > 0
     opacity: current ? 1 : 0
-    transform: Translate { y: toast.current ? 0 : 10; Behavior on y { NumberAnimation { duration: Theme.normal } } }
+    transform: Translate { y: toast.current ? 0 : 24; Behavior on y { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutBack } } }
     Behavior on opacity { NumberAnimation { duration: Theme.normal } }
+    Pop { target: toast; value: toast.current; from: 0.94 }
 
     Accessible.role: Accessible.AlertMessage
     Accessible.name: text

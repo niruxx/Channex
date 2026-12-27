@@ -71,6 +71,7 @@ QtObject {
     readonly property bool animated: !Desktop.reduceMotion
     readonly property int fast: animated ? 90 : 0
     readonly property int normal: animated ? 170 : 0
+    readonly property int slow: animated ? 280 : 0
 
     /// The accent picked in settings, or an empty string for the default.
     readonly property string chosenAccent: {

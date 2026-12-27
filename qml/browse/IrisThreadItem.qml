@@ -20,12 +20,18 @@ T.AbstractButton {
     Accessible.name: thread.title + ", " + thread.stats
     Accessible.selected: current
 
+    scale: !Theme.animated ? 1 : down ? 0.98 : card && hovered ? 1.02 : 1
+    Behavior on scale { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
+
     background: Rectangle {
         radius: Theme.radiusM
         color: item.current ? Qt.alpha(Theme.selected, 0.62)
                : item.down ? Theme.pressed : item.hovered ? Theme.hover
                : item.card ? Theme.mix(Theme.background, Theme.surface, 0.55) : "transparent"
-        border { width: item.current ? 1 : 0; color: Theme.accent }
+        border { width: 1; color: Qt.alpha(Theme.accent, item.current ? 1 : item.card && item.hovered ? 0.5 : 0) }
+        Behavior on color { ColorAnimation { duration: Theme.fast } }
+        Behavior on border.color { ColorAnimation { duration: Theme.normal } }
+        PressGlow { control: item }
     }
 
     contentItem: Item {
@@ -39,6 +45,8 @@ T.AbstractButton {
             url: item.thread.thumb
             video: item.thread.video
             hidden: item.concealed
+            scale: Theme.animated && item.hovered && !item.card ? 1.03 : 1
+            Behavior on scale { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
         }
         Column {
             id: details
@@ -113,6 +121,8 @@ T.AbstractButton {
             focusPolicy: Qt.NoFocus
             iconName: item.thread.bookmarked ? "bookmark-filled" : "bookmark"
             iconSize: 16
+            scale: 0.5 + starIn.level * 0.5
+            Entrance { id: starIn; target: star; duration: Theme.normal }
             active: item.thread.bookmarked
             tip: item.thread.bookmarked ? qsTr("Remove Bookmark") : qsTr("Bookmark Thread")
             onClicked: item.bookmarkToggled()

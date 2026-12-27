@@ -31,6 +31,8 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: area.pressed || area.containsMouse || handle.activeFocus ? 3 : 1
         height: parent.height
+        Behavior on width { NumberAnimation { duration: Theme.fast } }
+        Behavior on color { ColorAnimation { duration: Theme.fast } }
         color: area.pressed || handle.activeFocus ? Theme.accent : Theme.border
     }
     MouseArea {

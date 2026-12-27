@@ -32,9 +32,12 @@ T.Popup {
     }
     enter: Transition {
         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.normal }
-        NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: Theme.normal; easing.type: Easing.OutCubic }
+        NumberAnimation { property: "scale"; from: Theme.animated ? 0.92 : 1; to: 1; duration: Theme.slow; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
     }
-    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.fast } }
+    exit: Transition {
+        NumberAnimation { property: "opacity"; to: 0; duration: Theme.normal }
+        NumberAnimation { property: "scale"; to: Theme.animated ? 0.96 : 1; duration: Theme.normal; easing.type: Easing.InCubic }
+    }
 
     background: Rectangle {
         color: Theme.sidebar

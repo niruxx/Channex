@@ -14,6 +14,8 @@ Item {
 
     implicitHeight: column.implicitHeight
     Accessible.role: Accessible.StaticText
+    opacity: entrance.level
+    Entrance { id: entrance; target: state_; duration: Theme.slow * 1.5 }
     Accessible.name: title + ". " + message
 
     Column {
@@ -21,7 +23,9 @@ Item {
         anchors.centerIn: parent
         width: Math.min(parent.width - 48, 360)
         spacing: Theme.spaceS
+        transform: Translate { y: (1 - entrance.level) * 16 }
         IrisIcon {
+            transform: Scale { origin.x: 20; origin.y: 20; xScale: 0.6 + entrance.level * 0.4; yScale: xScale }
             anchors.horizontalCenter: parent.horizontalCenter
             name: state_.iconName
             size: 40

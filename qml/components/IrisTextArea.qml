@@ -15,6 +15,15 @@ Rectangle {
     radius: Theme.radiusM
     color: Theme.surface
     border { width: area.activeFocus ? 2 : 1; color: area.activeFocus ? Theme.focus : Theme.border }
+    Behavior on border.color { ColorAnimation { duration: Theme.fast } }
+    Rectangle {
+        anchors { fill: parent; margins: -3 }
+        radius: parent.radius + 3
+        color: "transparent"
+        border { width: 3; color: Qt.alpha(Theme.focus, 0.28) }
+        opacity: area.activeFocus ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.normal } }
+    }
 
     Flickable {
         id: flick

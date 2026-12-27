@@ -19,6 +19,8 @@ T.MenuItem {
     contentItem: Item {
         IrisIcon {
             x: 9
+            scale: item.highlighted && Theme.animated ? 1.12 : 1
+            Behavior on scale { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutBack } }
             anchors.verticalCenter: parent.verticalCenter
             name: item.checkable ? (item.checked ? "check" : "") : item.iconName
             color: item.checkable ? Theme.accent : Theme.textSecondary
@@ -26,8 +28,9 @@ T.MenuItem {
         }
         IrisText {
             id: label
-            x: 34
-            width: parent.width - x - keys.width - 14
+            x: item.highlighted && Theme.animated ? 37 : 34
+            Behavior on x { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
+            width: parent.width - 34 - keys.width - 14
             anchors.verticalCenter: parent.verticalCenter
             text: item.text
         }
@@ -42,5 +45,7 @@ T.MenuItem {
     background: Rectangle {
         radius: Theme.radiusS
         color: item.highlighted ? Theme.selected : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.fast } }
+        PressGlow { control: item }
     }
 }

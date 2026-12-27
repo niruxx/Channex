@@ -13,6 +13,8 @@ T.ScrollBar {
     contentItem: Rectangle {
         implicitWidth: 6
         implicitHeight: 6
+        opacity: bar.active || bar.hovered ? 1 : 0.65
+        Behavior on opacity { NumberAnimation { duration: Theme.slow } }
         radius: 3
         color: Qt.alpha(Theme.text, bar.pressed ? 0.5 : bar.hovered ? 0.36 : 0.2)
         Behavior on color { ColorAnimation { duration: Theme.fast } }

@@ -28,7 +28,16 @@ Item {
 
     clip: true
 
+    /// The next change of zoom is to be smooth. Dragging and pinching follow
+    /// the hand instead.
+    function glide() {
+        if (Theme.animated && ready)
+            gliding.restart()
+    }
+    Timer { id: gliding; interval: Theme.normal + 40 }
+
     function reset() {
+        gliding.stop()
         zoom = 1
         panX = 0
         panY = 0
@@ -51,10 +60,16 @@ Item {
         panY = Math.max(-roomY, Math.min(roomY, y))
     }
 
+    function glideTo(value) {
+        glide()
+        zoomTo(value)
+    }
+
     /// Between fitting and actual size (or twice, if it fits as it is).
     function toggleZoom(x, y) {
+        glide()
         if (zoomed)
-            reset()
+            zoomTo(1, x, y)
         else
             zoomTo(fit < 0.999 ? 1 / fit : 2, x, y)
     }
@@ -64,10 +79,17 @@ Item {
 
     Item {
         id: canvas
-        width: stage.naturalWidth * stage.fit * stage.zoom
-        height: stage.naturalHeight * stage.fit * stage.zoom
-        x: (stage.width - width) / 2 + stage.panX
-        y: (stage.height - height) / 2 + stage.panY
+        // Placed by the sizes it will have, not those it passes through.
+        readonly property real targetWidth: stage.naturalWidth * stage.fit * stage.zoom
+        readonly property real targetHeight: stage.naturalHeight * stage.fit * stage.zoom
+        width: targetWidth
+        height: targetHeight
+        x: (stage.width - targetWidth) / 2 + stage.panX
+        y: (stage.height - targetHeight) / 2 + stage.panY
+        Behavior on x { enabled: gliding.running; NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
+        Behavior on y { enabled: gliding.running; NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
+        Behavior on width { enabled: gliding.running; NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
+        Behavior on height { enabled: gliding.running; NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
 
         IrisMediaThumbnail {
             anchors.fill: parent
@@ -97,7 +119,7 @@ Item {
 
     WheelHandler {
         acceptedModifiers: Qt.ControlModifier
-        onWheel: event => stage.zoomTo(stage.zoom * (event.angleDelta.y > 0 ? 1.25 : 0.8), event.x, event.y)
+        onWheel: event => { stage.glide(); stage.zoomTo(stage.zoom * (event.angleDelta.y > 0 ? 1.25 : 0.8), event.x, event.y) }
     }
     WheelHandler {
         enabled: stage.zoomed
@@ -116,7 +138,12 @@ Item {
         target: null
         property point from
         enabled: stage.zoomed
-        onActiveChanged: if (active) from = Qt.point(stage.panX, stage.panY)
+        onActiveChanged: {
+            if (active) {
+                gliding.stop()
+                from = Qt.point(stage.panX, stage.panY)
+            }
+        }
         onActiveTranslationChanged: if (active) stage.pan(from.x + activeTranslation.x, from.y + activeTranslation.y)
         cursorShape: active ? Qt.ClosedHandCursor : undefined
     }

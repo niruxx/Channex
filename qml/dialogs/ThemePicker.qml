@@ -21,6 +21,8 @@ Flow {
             implicitWidth: 112
             implicitHeight: 92
             hoverEnabled: true
+            scale: !Theme.animated ? 1 : down ? 0.95 : hovered ? 1.04 : 1
+            Behavior on scale { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutBack } }
             Accessible.role: Accessible.RadioButton
             Accessible.name: modelData.name
             Accessible.checked: current
@@ -32,6 +34,7 @@ Flow {
                     radius: Theme.radiusM
                     color: option.look.background
                     border { width: option.current ? 2 : 1; color: option.current ? Theme.accent : option.hovered ? Theme.textMuted : Theme.border }
+                    Behavior on border.color { ColorAnimation { duration: Theme.normal } }
                     Rectangle { x: 2; y: 2; width: 30; height: parent.height - 4; color: option.look.sidebar; topLeftRadius: Theme.radiusM - 2; bottomLeftRadius: Theme.radiusM - 2 }
                     Rectangle { x: 7; y: 12; width: 20; height: 6; radius: 3; color: option.look.selected }
                     Rectangle { x: 7; y: 24; width: 15; height: 4; radius: 2; color: option.look.textMuted }

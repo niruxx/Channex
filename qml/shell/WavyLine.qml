@@ -9,10 +9,14 @@ Item {
     implicitHeight: 10
     Accessible.ignored: true
 
+    Entrance { id: entrance; target: line; duration: Theme.slow * 2.5 }
+
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         opacity: 0.5
+        // Drawn from the middle outwards.
+        transform: Scale { origin.x: line.width / 2; xScale: entrance.level }
         ShapePath {
             strokeWidth: 1.2
             strokeColor: Theme.accent
