@@ -112,7 +112,8 @@ IrisDialog {
         label: qsTr("Comment")
         placeholderText: qsTr("Comment")
         Layout.fillWidth: true
-        onTextChanged: if (dialog.opened) App.drafts[dialog.key] = text
+        // `opened` would miss what's typed while the dialog still eases in.
+        onTextChanged: if (dialog.visible) App.drafts[dialog.key] = text
         Keys.onPressed: event => {
             if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && event.modifiers & Qt.ControlModifier) {
                 dialog.direct ? dialog.send() : dialog.handOver()

@@ -165,7 +165,7 @@ QtObject {
             { name: "new captcha after an error", until: () => (item("captchaImage")?.status ?? 0) === Image.Ready, wait: 200, then: () => { click("captchaAnswer"); dev.type("right"); click("replySend") } },
             { name: "reply posted and shown", until: () => App.feed.model.indexOf("900000") >= 0 && item("post-900000") !== null, then: () => check(item("body-900000").html.includes("hello from the test"), "text") },
             { name: "external reply hands over", act: () => { App.openThread("mock", "3", "994610") }, until: () => App.feed.postCount > 0, then: () => App.replyRequested("994610") },
-            { name: "draft with quote", until: () => item("replyContinue") !== null, wait: 200, then: () => { same(item("replyText").text, ">>994610\n", "quoted"); dev.type("draft"); dev.key("Escape") } },
+            { name: "draft typed while the dialog opens", until: () => item("replyContinue") !== null, then: () => { same(item("replyText").text, ">>994610\n", "quoted"); dev.type("draft"); dev.key("Escape") } },
             { name: "reply closed", until: () => item("replyText") === null, wait: 300 },
             { name: "draft kept", act: () => click("reply"), until: () => item("replyText") !== null, wait: 250, then: () => { same(item("replyText").text, ">>994610\ndraft", "kept"); shot("reply-external"); dev.key("Escape") } },
 

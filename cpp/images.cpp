@@ -74,7 +74,7 @@ public:
     void complete(const QByteArray &bytes) {
         m_image = prepareImage(bytes, m_spec);
         if (m_image.isNull())
-            m_error = QStringLiteral("not an image");
+            m_error = bytes.isEmpty() ? QStringLiteral("couldn't be fetched") : QStringLiteral("not an image");
         Q_EMIT finished();
     }
 
