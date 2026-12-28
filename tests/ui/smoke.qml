@@ -279,8 +279,17 @@ QtObject {
             { name: "viewer closes", act: () => dev.key("Escape"), until: () => item("viewer") === null, then: () => App.aboutRequested() },
             { name: "dialog midway", wait: 90, then: () => shot("dialog-midway") },
             { name: "dialog closes", wait: 400, then: () => dev.key("Escape") },
-            { name: "comes to rest", wait: 3500, then: () => scratch.frames = 0 },
-            { name: "nothing redraws at rest", wait: 1000, then: () => check(scratch.frames <= 3, scratch.frames + " frames in a second") }
+            { name: "waves drift", wait: 3500, then: () => { scratch.frames = 0; scratch.phase = Tide.phase } },
+            { name: "without redrawing too often", wait: 1000, then: () => {
+                check(Theme.animated === (Tide.phase !== scratch.phase), "waves move only if anything may")
+                check(scratch.frames <= (Theme.animated ? 45 : 3), scratch.frames + " frames in a second")
+                App.viewerRequested(App.feed.files, 0)
+            } },
+            { name: "comes to rest under the viewer", wait: 3500, then: () => { scratch.frames = 0; scratch.phase = Tide.phase } },
+            { name: "nothing redraws at rest", wait: 1000, then: () => {
+                same(Tide.phase, scratch.phase, "waves rest")
+                check(scratch.frames <= 3, scratch.frames + " frames in a second")
+            } }
         ],
         corrupt: [
             { name: "says so", until: () => text("toast").includes("couldn't be read"), then: () => shot("corrupt") }

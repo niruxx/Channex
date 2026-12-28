@@ -88,6 +88,7 @@ Window {
             App.welcomeRequested()
     }
     onClosing: saveState()
+    Binding { target: Tide; property: "watched"; value: window.active && !viewer.shown }
     // Whatever had the focus is gone: keep keys coming.
     onActiveFocusItemChanged: if (activeFocusItem === contentItem) frame.forceActiveFocus()
 
