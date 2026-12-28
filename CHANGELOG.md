@@ -6,6 +6,21 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0-rc1] - 2026-12-27
+
+A release candidate: please report what breaks.
+
+### Changed
+
+- **Waves:** the waves behind the header and sidebar drift all the time, and
+  faster while something loads. They rest while the window is in the
+  background, and with reduced motion.
+
+### Fixed
+
+- **Reply drafts:** text typed while the reply dialog was still opening was
+  lost if the dialog was closed right away.
+
 ## [0.3.0-rc1] - 2026-12-27
 
 A release candidate: please report what breaks.
@@ -132,7 +147,8 @@ replacing the Qt 6 / QML version. The last Qt version is commit `7cef950`.
 
 The last release of the Qt 6 / QML version.
 
-[Unreleased]: https://github.com/niruxx/Channex/compare/v0.3.0-rc1...HEAD
+[Unreleased]: https://github.com/niruxx/Channex/compare/v1.0.0-rc1...HEAD
+[1.0.0-rc1]: https://github.com/niruxx/Channex/compare/v0.3.0-rc1...v1.0.0-rc1
 [0.3.0-rc1]: https://github.com/niruxx/Channex/compare/0.2.0...v0.3.0-rc1
 [0.2.0]: https://github.com/niruxx/Channex/compare/0.1.2-1...0.2.0
 [0.1.2]: https://github.com/niruxx/Channex/releases/tag/0.1.2-1

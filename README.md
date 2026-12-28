@@ -16,7 +16,7 @@ site with a 4chan-compatible API (vichan) or running LynxChan. Its
 interface, **Iris**, is Qt 6 / QML on top of a Rust core, and looks the same
 on every desktop.
 
-> **0.3.0-rc1 is a release candidate**, the first version with Iris. Please
+> **1.0.0-rc1 is a release candidate** for the first version with Iris. Please
 > [report](https://github.com/niruxx/Channex/issues) anything that breaks.
 > The last stable version is
 > [0.2.0](https://github.com/niruxx/Channex/releases/tag/0.2.0).
@@ -100,10 +100,11 @@ use or install the Flatpak.
 
 | Distro | Install |
 |---|---|
-| Arch | `sudo pacman -U channex-0.3.0rc1-1-x86_64.pkg.tar.zst` |
-| Fedora | `sudo dnf install ./channex-0.3.0.rc1-1.fc43.x86_64.rpm` |
+| Arch | `sudo pacman -U channex-1.0.0rc1-1-x86_64.pkg.tar.zst` |
+| Debian testing | `sudo apt install ./channex_1.0.0.rc1-1_amd64.deb` |
+| Fedora | `sudo dnf install ./channex-1.0.0.rc1-1.fc43.x86_64.rpm` |
 
-0.3.0-rc1 comes as Arch and Fedora packages only. For anything else, build it
+1.0.0-rc1 comes as Arch, Debian and Fedora packages only. For anything else, build it
 as shown below.
 
 Videos play through Qt Multimedia's FFmpeg backend, which these packages

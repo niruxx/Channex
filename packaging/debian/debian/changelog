@@ -1,3 +1,10 @@
+channex (1.0.0~rc1-1) unstable; urgency=medium
+
+  * The waves behind the header and sidebar drift all the time.
+  * Keep reply drafts however quickly the dialog is closed.
+
+ -- niruxxdaboi <perezkyle6@gmail.com>  Sun, 27 Dec 2026 20:42:00 -0600
+
 channex (0.3.0~rc1-1) unstable; urgency=medium
 
   * Replace the GTK 4 interface with Iris, built with Qt 6.

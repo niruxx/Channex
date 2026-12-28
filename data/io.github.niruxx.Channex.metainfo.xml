@@ -57,6 +57,11 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="1.0.0~rc1" date="2026-12-27" type="development">
+      <description>
+        <p>The waves behind the header and sidebar drift all the time, unless the desktop asks for reduced motion. Reply drafts are kept however quickly the dialog is closed.</p>
+      </description>
+    </release>
     <release version="0.3.0~rc1" date="2026-12-27" type="development">
       <description>
         <p>A preview of Iris, the new Qt 6 interface.</p>
