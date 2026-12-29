@@ -32,8 +32,10 @@ QtObject {
     function check(ok, what) { checks++; if (!ok) fail(what) }
     function same(got, want, what) { check(got === want, what + ": got " + JSON.stringify(got) + ", wanted " + JSON.stringify(want)) }
     function shot(name) { dev.grab(dev.env("SHOTS") + "/" + name + ".png") }
-    function control(body) {
+    /// `then` runs once the mock site has made the change.
+    function control(body, then) {
         const request = new XMLHttpRequest()
+        request.onreadystatechange = () => { if (request.readyState === 4 && request.status === 200) then?.() }
         request.open("POST", site + "/_control")
         request.send(JSON.stringify(body))
     }
@@ -85,7 +87,7 @@ QtObject {
             { name: "next match", until: () => text("matchCount").startsWith("2 of"), then: () => { dev.key("Escape"); shot("found") } },
             { name: "cross-thread link opens here", act: () => App.openLink("thread:3/994611/994611"), until: () => App.feed.thread === "994611" && App.feed.postCount > 0 },
             { name: "back to the thread before", act: () => dev.key("Alt+Left"), until: () => App.feed.thread === "994610" && App.feed.postCount > 0 },
-            { name: "a refresh adds posts in place", act: () => { scratch.count = App.feed.postCount; item("postList").contentY = 400; scratch.y = item("postList").contentY; control({ more: 3 }) }, wait: 150,
+            { name: "a refresh adds posts in place", act: () => { scratch.count = App.feed.postCount; item("postList").contentY = 400; scratch.y = item("postList").contentY; scratch.more = false; control({ more: 3 }, () => scratch.more = true) }, until: () => scratch.more,
               then: () => dev.key("F5") },
             { name: "new posts arrived", until: () => App.feed.postCount === scratch.count + 3, then: () => { same(item("postList").contentY, scratch.y, "scroll position kept"); same(item("toast").text, "3 new posts", "toast"); control({ more: 0 }) } },
             { name: "back at the top", act: () => click("toTop"), until: () => item("postList").atYBeginning, wait: 200 },
@@ -101,8 +103,8 @@ QtObject {
             { name: "a board that fails", act: () => App.openBoard("mock", "err"), until: () => App.catalog.error !== "", then: () => { check(item("catalogError") !== null, "error page"); shot("error") } },
             { name: "an empty board", act: () => App.openBoard("mock", "empty"), until: () => !App.catalog.loading, then: () => check(item("catalogEmpty") !== null, "empty page") },
             { name: "a missing thread", act: () => App.openThread("mock", "3", "404"), until: () => App.feed.error !== "", then: () => { check(item("threadError") !== null, "error page"); check(App.feed.error.includes("404"), "says why: " + App.feed.error) } },
-            { name: "refresh failing keeps the threads", act: () => { App.openBoard("mock", "3") }, until: () => App.catalog.total === 60, then: () => control({ down: true }) },
-            { name: "site down", wait: 200 },
+            { name: "refresh failing keeps the threads", act: () => { App.openBoard("mock", "3") }, until: () => App.catalog.total === 60, then: () => { scratch.down = false; control({ down: true }, () => scratch.down = true) } },
+            { name: "site down", until: () => scratch.down },
             { name: "catalog refresh fails", wait: 150, act: () => App.catalog.refresh(), until: () => !App.catalog.loading && item("toast").text.startsWith("Couldn't refresh"), then: () => { same(App.catalog.total, 60, "threads kept"); control({ down: false }) } }
         ],
         library: [
@@ -110,8 +112,8 @@ QtObject {
             { name: "bookmark from the catalog", act: () => { dev.hover(item("thread-994624")); click("bookmark-994624") }, until: () => Backend.bookmarkCount === 1,
               then: () => { same(saved().bookmarks[0].threadId, "994624", "saved"); check(App.catalog.model.get(App.catalog.model.indexOf("994624")).bookmarked, "row knows") } },
             { name: "bookmark the open thread", act: () => App.openThread("mock", "3", "994610"), until: () => App.feed.postCount > 0, then: () => dev.key("Ctrl+D") },
-            { name: "two bookmarks", until: () => Backend.bookmarkCount === 2, then: () => { check(App.feed.bookmarked, "button knows"); control({ more: 4 }); dev.key("Ctrl+B") } },
-            { name: "bookmarks listed", until: () => item("bookmarkRow-994624") !== null, then: () => click("checkBookmarks") },
+            { name: "two bookmarks", until: () => Backend.bookmarkCount === 2, then: () => { check(App.feed.bookmarked, "button knows"); scratch.more = false; control({ more: 4 }, () => scratch.more = true); dev.key("Ctrl+B") } },
+            { name: "bookmarks listed", until: () => item("bookmarkRow-994624") !== null && scratch.more, then: () => click("checkBookmarks") },
             { name: "new replies found", until: () => Backend.unreadCount === 2, then: () => { same(App.bookmarks.model.get(0).newReplies, 4, "count"); shot("bookmarks") } },
             { name: "opening one marks it read", act: () => click("bookmarkRow-994624"), until: () => App.feed.thread === "994624" && Backend.unreadCount === 1 },
             { name: "search bookmarks", act: () => { click("bookmarkSearch"); dev.type("wip") }, until: () => App.bookmarks.model.count === 1, then: () => dev.key("Escape") },
