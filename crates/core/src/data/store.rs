@@ -297,15 +297,14 @@ impl Store {
             };
         }
 
-        if let Some(legacy) = legacy.filter(|p| p.exists()) {
-            if let Ok(data) = std::fs::read_to_string(legacy)
+        if let Some(legacy) = legacy.filter(|p| p.exists())
+            && let Ok(data) = std::fs::read_to_string(legacy)
                 .map_err(|_| ())
                 .and_then(|t| serde_json::from_str::<AppData>(&t).map_err(|_| ()))
-            {
-                let store = Self { path, data };
-                store.save()?;
-                return Ok((store, LoadOutcome::ImportedFromQt));
-            }
+        {
+            let store = Self { path, data };
+            store.save()?;
+            return Ok((store, LoadOutcome::ImportedFromQt));
         }
         Ok((
             Self {

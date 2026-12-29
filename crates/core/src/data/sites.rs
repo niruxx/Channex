@@ -296,27 +296,25 @@ pub fn resolve_link(site: &Site, board: &str, thread_id: &str, node: &Inline) ->
     let same_site = url
         .as_ref()
         .is_some_and(|u| Url::parse(&site.site_origin).is_ok_and(|o| o.host_str() == u.host_str()));
-    if same_site {
-        if let Some((b, t)) = url.as_ref().and_then(thread_path) {
-            let post_id = match quoted {
-                Some(id) => id.clone(),
-                None => url
-                    .as_ref()
-                    .and_then(Url::fragment)
-                    .map(|f| f.trim_start_matches(['p', 'q']))
-                    .filter(|f| !f.is_empty() && f.chars().all(|c| c.is_ascii_digit()))
-                    .unwrap_or(&t)
-                    .to_owned(),
-            };
-            if b == board && t == thread_id {
-                return LinkTarget::Post(post_id);
-            }
-            return LinkTarget::Thread {
-                board: b,
-                thread_id: t,
-                post_id,
-            };
+    if same_site && let Some((b, t)) = url.as_ref().and_then(thread_path) {
+        let post_id = match quoted {
+            Some(id) => id.clone(),
+            None => url
+                .as_ref()
+                .and_then(Url::fragment)
+                .map(|f| f.trim_start_matches(['p', 'q']))
+                .filter(|f| !f.is_empty() && f.chars().all(|c| c.is_ascii_digit()))
+                .unwrap_or(&t)
+                .to_owned(),
+        };
+        if b == board && t == thread_id {
+            return LinkTarget::Post(post_id);
         }
+        return LinkTarget::Thread {
+            board: b,
+            thread_id: t,
+            post_id,
+        };
     }
     if let Some(id) = quoted {
         return LinkTarget::Post(id.clone());

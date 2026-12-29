@@ -129,7 +129,7 @@ produces x86-64 binaries.
 
 ## Building
 
-Requires Rust 1.85+, a C++ compiler, Qt 6.8+ (Base, Declarative, Multimedia
+Requires Rust 1.88+, a C++ compiler, Qt 6.8+ (Base, Declarative, Multimedia
 and SVG) and CMake (for the TLS library).
 
 ```sh

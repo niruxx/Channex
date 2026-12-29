@@ -291,14 +291,12 @@ fn convert_element(el: ElementRef<'_>) -> Vec<Inline> {
             }
             let looks_like_quote =
                 has("quotelink") || href.starts_with('#') || text.starts_with(">>");
-            if looks_like_quote {
-                if let Some(post_id) = quote_id(href) {
-                    return vec![Inline::Quote {
-                        post_id,
-                        href: href.to_owned(),
-                        text,
-                    }];
-                }
+            if looks_like_quote && let Some(post_id) = quote_id(href) {
+                return vec![Inline::Quote {
+                    post_id,
+                    href: href.to_owned(),
+                    text,
+                }];
             }
             let children = convert_children(el);
             if href.is_empty() || href.starts_with("javascript:") {
