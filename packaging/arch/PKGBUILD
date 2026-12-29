@@ -3,7 +3,7 @@
 # Builds from the local working tree (two directories up), not a
 # downloaded tarball. Run `makepkg -si` from this directory.
 pkgname=channex
-pkgver=1.0.0rc1
+pkgver=2026.12
 pkgrel=1
 pkgdesc="Native Qt 6 viewer for chan-style imageboards"
 arch=('x86_64' 'aarch64')
@@ -26,6 +26,8 @@ _appid=io.github.niruxx.Channex
 prepare() {
   local cargo_version
   cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$_srcroot/Cargo.toml" | head -n1)
+  # Cargo's 2026.12.0 is 2026.12 here.
+  cargo_version=${cargo_version%.0}
   # Arch has no hyphens in versions: 0.3.0-rc1 is 0.3.0rc1, older than 0.3.0.
   if [[ $pkgver != "${cargo_version//-/}" ]]; then
     error "PKGBUILD version $pkgver does not match Cargo version $cargo_version"

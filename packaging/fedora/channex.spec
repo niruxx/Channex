@@ -1,7 +1,7 @@
 # Fedora / RHEL-family package, built from source. Needs Qt 6.8+.
 # Build with packaging/fedora/build-rpm.sh.
 Name:           channex
-Version:        1.0.0~rc1
+Version:        2026.12
 Release:        1%{?dist}
 Summary:        Native Qt 6 viewer for chan-style imageboards
 License:        LicenseRef-unknown
@@ -59,6 +59,10 @@ cargo test --workspace --release --frozen
 %{_datadir}/icons/hicolor/scalable/apps/%{appid}.svg
 
 %changelog
+* Tue Dec 29 2026 niruxxdaboi <perezkyle6@gmail.com> - 2026.12-1
+- First full release of Iris, the Qt 6 interface
+- Versions are now the year and month of the release
+
 * Sun Dec 27 2026 niruxxdaboi <perezkyle6@gmail.com> - 1.0.0~rc1-1
 - The waves behind the header and sidebar drift all the time
 - Reply drafts are kept however quickly the dialog is closed

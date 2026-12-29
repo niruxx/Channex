@@ -158,7 +158,7 @@ dependencies = [
 
 [[package]]
 name = "channex"
-version = "1.0.0-rc1"
+version = "2026.12.0"
 dependencies = [
  "channex-core",
  "cxx",
@@ -172,7 +172,7 @@ dependencies = [
 
 [[package]]
 name = "channex-core"
-version = "1.0.0-rc1"
+version = "2026.12.0"
 dependencies = [
  "percent-encoding",
  "reqwest",

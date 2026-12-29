@@ -12,7 +12,7 @@ set -eu
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 APPID=io.github.niruxx.Channex
-VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/Cargo.toml" | head -n1)
+VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/Cargo.toml" | head -n1 | sed 's/\.0$//')
 ARCH=$(uname -m)
 TOOLS=$ROOT/build/tools
 mkdir -p "$TOOLS"

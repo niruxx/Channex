@@ -16,9 +16,9 @@ site with a 4chan-compatible API (vichan) or running LynxChan. Its
 interface, **Iris**, is Qt 6 / QML on top of a Rust core, and looks the same
 on every desktop.
 
-> **1.0.0-rc1 is a release candidate** for the first version with Iris. Please
+> **2026.12 is the first full release with Iris.** Please
 > [report](https://github.com/niruxx/Channex/issues) anything that breaks.
-> The last stable version is
+> The last version with the GTK 4 interface is
 > [0.2.0](https://github.com/niruxx/Channex/releases/tag/0.2.0).
 
 ![Boards, a board's threads and an open thread side by side](screenshots/thread.png)
@@ -100,11 +100,11 @@ use or install the Flatpak.
 
 | Distro | Install |
 |---|---|
-| Arch | `sudo pacman -U channex-1.0.0rc1-1-x86_64.pkg.tar.zst` |
-| Debian testing | `sudo apt install ./channex_1.0.0.rc1-1_amd64.deb` |
-| Fedora | `sudo dnf install ./channex-1.0.0.rc1-1.fc43.x86_64.rpm` |
+| Arch | `sudo pacman -U channex-2026.12-1-x86_64.pkg.tar.zst` |
+| Debian testing | `sudo apt install ./channex_2026.12-1_amd64.deb` |
+| Fedora | `sudo dnf install ./channex-2026.12-1.fc43.x86_64.rpm` |
 | Flatpak | `flatpak install --user ./channex.flatpak` |
-| AppImage | `chmod +x Channex-1.0.0-rc1-x86_64.AppImage`, then run it |
+| AppImage | `chmod +x Channex-2026.12-x86_64.AppImage`, then run it |
 
 For anything else, build it as shown below.
 
@@ -166,7 +166,9 @@ flatpak-builder --user --install --force-clean packaging/flatpak/build-dir \
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds the
 Arch, Debian, Fedora, AppImage, and Flatpak artifacts and attaches them to the release.
-Tags with a hyphen, like `v0.3.0-rc1`, become pre-releases.
+Versions are the year and month: `2026.12.0` in `Cargo.toml`, `2026.12` in the
+packages and `v2026.12` as the tag. A second release in the same month is
+`2026.12.1`. Tags with a hyphen, like `v0.3.0-rc1`, become pre-releases.
 
 The pictures above are taken by
 `tests/ui/run.sh tests/ui/screenshots.qml screenshots`, which leaves them in

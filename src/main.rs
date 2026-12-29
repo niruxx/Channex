@@ -28,12 +28,19 @@ Options:
   -h, --help     Show this help
   -V, --version  Show the version";
 
+/// Releases are named by year and month. Cargo wants a third number, which is
+/// only shown when a month has more than one release.
+fn version() -> &'static str {
+    let version = env!("CARGO_PKG_VERSION");
+    version.strip_suffix(".0").unwrap_or(version)
+}
+
 fn main() {
     let mut url = String::new();
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
             "-h" | "--help" => return println!("{HELP}"),
-            "-V" | "--version" => return println!("channex {}", env!("CARGO_PKG_VERSION")),
+            "-V" | "--version" => return println!("channex {}", version()),
             option if option.starts_with('-') => {
                 eprintln!("channex: unknown option {option}\n\n{HELP}");
                 std::process::exit(2);
@@ -41,6 +48,6 @@ fn main() {
             _ => url = arg,
         }
     }
-    let version = QString::from(env!("CARGO_PKG_VERSION"));
+    let version = QString::from(version());
     std::process::exit(native::ffi::runApp(&version, &QString::from(&url)));
 }

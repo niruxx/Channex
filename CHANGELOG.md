@@ -2,9 +2,20 @@
 
 All notable changes to Channex are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
-follow [Semantic Versioning](https://semver.org/).
+are the year and month of the release (2026.12). Up to 1.0.0-rc1 they followed
+[Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [2026.12] - 2026-12-29
+
+The first full release with **Iris**, the Qt 6 interface. It has everything
+listed under 1.0.0-rc1 and 0.3.0-rc1 below.
+
+### Changed
+
+- **Versions** are now the year and month of the release.
+- Updated the `cookie` library to 0.18.4.
 
 ## [1.0.0-rc1] - 2026-12-27
 
@@ -147,7 +158,8 @@ replacing the Qt 6 / QML version. The last Qt version is commit `7cef950`.
 
 The last release of the Qt 6 / QML version.
 
-[Unreleased]: https://github.com/niruxx/Channex/compare/v1.0.0-rc1...HEAD
+[Unreleased]: https://github.com/niruxx/Channex/compare/v2026.12...HEAD
+[2026.12]: https://github.com/niruxx/Channex/compare/v1.0.0-rc1...v2026.12
 [1.0.0-rc1]: https://github.com/niruxx/Channex/compare/v0.3.0-rc1...v1.0.0-rc1
 [0.3.0-rc1]: https://github.com/niruxx/Channex/compare/0.2.0...v0.3.0-rc1
 [0.2.0]: https://github.com/niruxx/Channex/compare/0.1.2-1...0.2.0

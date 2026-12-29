@@ -2,8 +2,8 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
-# 0.3.0-rc1 is 0.3.0~rc1 here, which sorts before 0.3.0.
-version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$root/Cargo.toml" | head -n1 | tr - '~')
+# Cargo's 2026.12.0 is 2026.12 here, and 0.3.0-rc1 is 0.3.0~rc1, which sorts before 0.3.0.
+version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$root/Cargo.toml" | head -n1 | sed 's/\.0$//' | tr - '~')
 spec=$root/packaging/fedora/channex.spec
 spec_version=$(rpmspec -q --srpm --qf '%{version}\n' "$spec")
 if [ "$version" != "$spec_version" ]; then

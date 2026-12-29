@@ -1,3 +1,10 @@
+channex (2026.12-1) unstable; urgency=medium
+
+  * First full release of Iris, the Qt 6 interface.
+  * Versions are now the year and month of the release.
+
+ -- niruxxdaboi <perezkyle6@gmail.com>  Tue, 29 Dec 2026 12:00:00 -0600
+
 channex (1.0.0~rc1-1) unstable; urgency=medium
 
   * The waves behind the header and sidebar drift all the time.
