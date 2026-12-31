@@ -7,6 +7,12 @@ are the year and month of the release (2026.12). Up to 1.0.0-rc1 they followed
 
 ## [Unreleased]
 
+## [2026.12.1] - 2026-12-31
+
+- Declare libgcc and libstdc++ as Arch runtime dependencies.
+- Wait for the mock site to change before running dependent UI tests.
+- Update the time crate to 0.3.47 and require Rust 1.88.
+
 ## [2026.12] - 2026-12-29
 
 The first full release with **Iris**, the Qt 6 interface. It has everything
@@ -158,7 +164,8 @@ replacing the Qt 6 / QML version. The last Qt version is commit `7cef950`.
 
 The last release of the Qt 6 / QML version.
 
-[Unreleased]: https://github.com/niruxx/Channex/compare/v2026.12...HEAD
+[Unreleased]: https://github.com/niruxx/Channex/compare/v2026.12.1...HEAD
+[2026.12.1]: https://github.com/niruxx/Channex/compare/v2026.12...v2026.12.1
 [2026.12]: https://github.com/niruxx/Channex/compare/v1.0.0-rc1...v2026.12
 [1.0.0-rc1]: https://github.com/niruxx/Channex/compare/v0.3.0-rc1...v1.0.0-rc1
 [0.3.0-rc1]: https://github.com/niruxx/Channex/compare/0.2.0...v0.3.0-rc1

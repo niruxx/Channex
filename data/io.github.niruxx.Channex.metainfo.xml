@@ -57,6 +57,9 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="2026.12.1" date="2026-12-31">
+      <description><p>Corrected Arch runtime dependencies and updated the time crate.</p></description>
+    </release>
     <release version="2026.12" date="2026-12-29">
       <description>
         <p>The first full release of Iris, the new Qt 6 interface.</p>

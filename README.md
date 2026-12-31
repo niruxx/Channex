@@ -100,9 +100,9 @@ use or install the Flatpak.
 
 | Distro | Install |
 |---|---|
-| Arch | `sudo pacman -U channex-2026.12-1-x86_64.pkg.tar.zst` |
-| Debian testing | `sudo apt install ./channex_2026.12-1_amd64.deb` |
-| Fedora | `sudo dnf install ./channex-2026.12-1.fc43.x86_64.rpm` |
+| Arch | `sudo pacman -U channex-2026.12.1-1-x86_64.pkg.tar.zst` |
+| Debian testing | `sudo apt install ./channex_2026.12.1-1_amd64.deb` |
+| Fedora | `sudo dnf install ./channex-2026.12.1-1.fc43.x86_64.rpm` |
 | Flatpak | `flatpak install --user ./channex.flatpak` |
 | AppImage | `chmod +x Channex-2026.12-x86_64.AppImage`, then run it |
 

@@ -1,3 +1,9 @@
+channex (2026.12.1-1) unstable; urgency=medium
+
+  * Update time to 0.3.47 and require Rust 1.88.
+
+ -- niruxxdaboi <perezkyle6@gmail.com>  Thu, 31 Dec 2026 01:55:00 -0600
+
 channex (2026.12-1) unstable; urgency=medium
 
   * First full release of Iris, the Qt 6 interface.
