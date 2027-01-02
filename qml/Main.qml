@@ -6,6 +6,7 @@ import io.github.niruxx.Channex
 Window {
     id: window
 
+    property bool webAvailable: false
     property string startUrl
     readonly property bool ownFrame: !(Backend.settings.systemTitleBar ?? false)
     readonly property bool filled: visibility === Window.Maximized || visibility === Window.FullScreen
@@ -316,4 +317,18 @@ Window {
     }
 
     Dialogs { anchors.fill: parent }
+    Connections {
+        target: App
+        function onWebRequested(address) {
+            if (!window.webAvailable) {
+                App.openInBrowser(address)
+                return
+            }
+            const component = Qt.createComponent("qrc:/web/BoardWindow.qml")
+            if (component.status !== Component.Ready || !component.createObject(window, { address: address })) {
+                console.warn(component.errorString())
+                App.openInBrowser(address)
+            }
+        }
+    }
 }

@@ -6,7 +6,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
-use channex_core::data::model::{MediaLayout, Schema, Site};
+use channex_core::data::allchans::DIRECTORY;
+use channex_core::data::model::{BooruApi, MediaLayout, Schema, Site};
 use channex_core::data::sites::{CustomSiteInput, custom_site, resolve_thread_url};
 use channex_core::data::store::{LoadOutcome, legacy_qt_data_file};
 use channex_core::engine::runtime;
@@ -185,10 +186,13 @@ fn site_value(site: &Site) -> Value {
         "name": site.name,
         "nsfw": site.nsfw,
         "custom": site.is_custom,
+        "booruApi": site.booru_api,
         "booru": site.schema == Schema::Booru,
         "engine": match site.schema {
             Schema::Yotsuba => "4chan-style",
             Schema::Lynxchan => "LynxChan",
+            Schema::Makaba => "Makaba",
+            Schema::Jschan => "jsChan",
             Schema::Booru => "Booru",
         },
         "takesReplies": site.post_engine == channex_core::data::model::PostEngine::Lynxchan,
@@ -243,15 +247,59 @@ impl ffi::Backend {
         }
     }
 
+    pub fn directory(&self) -> QVariant {
+        to_qml(&*DIRECTORY)
+    }
+
+    pub fn add_directory_site(&self, address: &QString) -> QString {
+        let address = address.to_string();
+        let Some(site) = DIRECTORY
+            .iter()
+            .find(|e| e.url == address)
+            .and_then(|e| e.native_site())
+        else {
+            return QString::default();
+        };
+        if let Some(known) = state()
+            .sites()
+            .iter()
+            .find(|s| s.id == site.id || s.site_origin == site.site_origin)
+        {
+            return QString::from(&known.id);
+        }
+        let id = QString::from(&site.id);
+        state().update_settings(|s| s.custom_sites.push(site));
+        id
+    }
+
+    pub fn detect_site(&self, address: &QString, serial: i32) {
+        let address = address.to_string();
+        let thread = self.qt_thread();
+        runtime::spawn(async move {
+            let result =
+                match channex_core::data::adapters::detect::detect(&state().http(), &address).await
+                {
+                    Ok(found) => {
+                        json!({"engine":found.engine,"name":found.name,"preset":found.preset})
+                    }
+                    Err(error) => json!({"error":error}),
+                };
+            let _ = thread.queue(move |backend| backend.site_detected(serial, to_qml(&result)));
+        });
+    }
+
     pub fn add_site(&self, form: &QVariant) -> QVariant {
         let form = from_qml(form);
         let text = |key: &str| form[key].as_str().unwrap_or_default().to_owned();
-        let lynxchan = text("engine") == "lynxchan";
+        let engine = text("engine");
+        let api = serde_json::from_value::<BooruApi>(json!(engine)).ok();
         let input = CustomSiteInput {
             name: text("name"),
             origin: text("address"),
             media_origin: None,
-            schema: if lynxchan {
+            schema: if api.is_some() {
+                Schema::Booru
+            } else if engine == "lynxchan" {
                 Schema::Lynxchan
             } else {
                 Schema::Yotsuba
@@ -266,11 +314,13 @@ impl ffi::Backend {
         let id = format!("custom-{}", now_ms());
         match custom_site(id.clone(), &input) {
             Ok(mut site) => {
-                if !lynxchan && text("thumbs") == "png" {
+                if let Some(api) = api {
+                    site.booru_api = api;
+                } else if site.schema == Schema::Yotsuba && text("thumbs") == "png" {
                     site.thumb_ext = Some(".png".into());
                 }
                 state().update_settings(|s| s.custom_sites.push(site));
-                to_qml(&json!({ "id": id }))
+                to_qml(&json!({ "id": id, "booru": api.is_some() }))
             }
             Err(err) => to_qml(&json!({ "error": err.to_string() })),
         }

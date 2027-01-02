@@ -9,6 +9,7 @@ Item {
         target: App
         function onReplyRequested(quoted) { reply.show(d => d.start(quoted)) }
         function onDownloadRequested(files) { download.show(d => d.start(files)) }
+        function onDirectoryRequested() { directory.show(d => d.start()) }
         function onAddSiteRequested() { addSite.show(d => d.start()) }
         function onAddTagRequested() { addTag.show(d => d.start()) }
         function onAboutRequested() { about.show(d => d.open()) }
@@ -26,6 +27,7 @@ Item {
 
     Lazy { id: reply; sourceComponent: ReplyDialog {} }
     Lazy { id: download; sourceComponent: DownloadDialog {} }
+    Lazy { id: directory; sourceComponent: DirectoryDialog {} }
     Lazy { id: addSite; sourceComponent: AddSiteDialog {} }
     Lazy { id: addTag; sourceComponent: AddTagDialog {} }
     Lazy { id: about; sourceComponent: AboutDialog {} }

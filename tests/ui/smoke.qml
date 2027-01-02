@@ -172,9 +172,13 @@ QtObject {
             { name: "draft kept", act: () => click("reply"), until: () => item("replyText") !== null, wait: 250, then: () => { same(item("replyText").text, ">>994610\ndraft", "kept"); shot("reply-external"); dev.key("Escape") } },
 
             { name: "booru", wait: 300, act: () => App.openSite("mockbooru"), until: () => App.catalog.site === "mockbooru" && App.catalog.total > 0, then: () => { check(item("tag-landscape") !== null, "starter tags"); shot("booru") } },
+            { name: "next page", act: () => click("nextBooruPage"), until: () => App.catalog.page === 2 && !App.catalog.loading, then: () => check(!App.catalog.hasNext, "short final page") },
+            { name: "previous page", act: () => click("previousBooruPage"), until: () => App.catalog.page === 1 && App.catalog.total === 100 },
             { name: "tag search", act: () => click("tag-landscape"), until: () => App.catalog.query === "landscape" && !App.catalog.loading, then: () => check(App.catalog.model.count > 0, "results") },
-            { name: "rating filter", act: () => App.catalog.rating = "s", until: () => !App.catalog.loading && App.catalog.total > 0 && App.catalog.total < 12, then: () => check(App.catalog.model.get(0).stats.includes("Safe"), "stats: " + App.catalog.model.get(0).stats) },
-            { name: "tag type filter", then: () => { const all = App.catalog.model.count; App.catalog.tagType = "character"; same(App.catalog.model.count, 0, "none with a character"); App.catalog.tagType = "artist"; same(App.catalog.model.count, all, "all with an artist"); App.catalog.tagType = "" } },
+            { name: "rating filter", act: () => App.catalog.rating = "s", until: () => !App.catalog.loading && App.catalog.total > 0 && App.catalog.total < 12, then: () => check(App.catalog.model.get(0).stats.includes("Sensitive"), "stats: " + App.catalog.model.get(0).stats) },
+            { name: "character filter", act: () => App.catalog.tagType = "character", until: () => !App.catalog.loading && App.catalog.total === 0 },
+            { name: "artist filter", act: () => App.catalog.tagType = "artist", until: () => !App.catalog.loading && App.catalog.total > 0 },
+            { name: "clear category", act: () => App.catalog.tagType = "", until: () => !App.catalog.loading && App.catalog.total > 0 },
             { name: "booru post opens at once", act: () => App.openThread("mockbooru", "posts", App.catalog.model.get(0).key), then: () => { same(App.feed.postCount, 1, "no waiting"); check(item("reply") === null, "no replying") } },
             { name: "add a tag", act: () => click("sectionAction"), until: () => item("tagEntry") !== null, wait: 250, then: () => { dev.type("night sky"); dev.key("Return") } },
             { name: "tag added", until: () => item("tag-night sky") !== null, then: () => dev.hover(item("tag-night sky")) },
@@ -186,10 +190,20 @@ QtObject {
             { name: "hidden, with undo", until: () => App.boards.total === 78, then: () => { check(item("toastAction") !== null, "undo offered"); click("toastAction") } },
             { name: "undone", until: () => App.boards.total === 79 },
             { name: "add a site", act: () => App.addSiteRequested(), until: () => item("siteAdd") !== null, wait: 250, then: () => click("siteAdd") },
-            { name: "needs a name", until: () => text("siteProblem") !== "", then: () => { shot("add-site"); click("siteName"); dev.type("Another"); click("siteAddress"); dev.key("Ctrl+A"); dev.type(site + "/"); click("siteAdd") } },
+            { name: "needs a valid address", until: () => text("siteProblem") !== "", then: () => { shot("add-site"); click("siteName"); dev.type("Another"); click("siteAddress"); dev.key("Ctrl+A"); dev.type(site + "/"); click("siteAdd") } },
             { name: "site added and shown", until: () => App.site?.name === "Another" && App.boards.total === 79, then: () => App.showSettings("sites") },
             { name: "remove it", until: () => item("removeSite-Another") !== null, wait: 100, then: () => { shot("settings-sites"); click("removeSite-Another") } },
             { name: "removed", until: () => !Backend.sites.some(s => s.name === "Another"), then: () => same(saved().customSites.length, 3, "saved") },
+            { name: "add booru by address", act: () => App.addSiteRequested(), until: () => item("siteAdd") !== null, wait: 250, then: () => {
+                click("siteAddress"); dev.key("Ctrl+A"); dev.type(App.siteInfo("mockbooru").address); click("siteAdd")
+            } },
+            { name: "detected Danbooru opens Posts", until: () => !item("siteAdd") && App.site?.name === "127.0.0.1" && App.catalog.site === App.siteId && App.catalog.total > 0, then: () => {
+                same(App.site.booruApi, "danbooru", "API family")
+                same(App.catalog.board, "posts", "catalog")
+                const id = App.siteId
+                App.openSite("mock")
+                Backend.removeSite(id)
+            } },
             { name: "hiding NSFW sites", act: () => { Backend.setSetting("hideNsfwSites", true); App.openSite("mock"); click("siteSwitcher") }, until: () => item("site-mock") !== null, wait: 200, then: () => { check(item("site-mocklynx") === null, "hidden"); check(item("toggleHiddenSites") !== null, "offer to show") } }
         ],
         settings: [

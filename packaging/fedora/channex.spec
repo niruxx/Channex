@@ -16,6 +16,7 @@ BuildRequires:  qt6-qtbase-devel >= 6.8
 BuildRequires:  qt6-qtdeclarative-devel >= 6.8
 BuildRequires:  qt6-qtmultimedia-devel >= 6.8
 BuildRequires:  qt6-qtsvg-devel >= 6.8
+BuildRequires:  qt6-qtwebengine-devel >= 6.8
 BuildRequires:  desktop-file-utils
 BuildRequires:  make
 

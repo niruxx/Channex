@@ -7,7 +7,7 @@ use serde::Serialize;
 
 use crate::data::adapters::thread_web_url;
 use crate::data::http::FetchError;
-use crate::data::model::{Post, PostFile, Schema, Site, Thread};
+use crate::data::model::{BooruApi, Post, PostFile, Schema, Site, Thread};
 use crate::data::sites::resolve_link;
 use crate::data::store::Bookmark;
 use crate::engine::download_manager::{FileStatus, Job};
@@ -116,8 +116,7 @@ impl CatalogRow {
 
 fn catalog_stats(site: &Site, post: &Post) -> String {
     if site.schema == Schema::Booru {
-        // The adapter keeps a booru post's score in `reply_count`.
-        let score = format!("Score {}", post.reply_count);
+        let score = format!("Score {}", post.score.unwrap_or_default());
         return match rating_name(site, &post.rating) {
             "" => score,
             rating => format!("{score} · {rating}"),
@@ -133,8 +132,12 @@ fn rating_name(site: &Site, rating: &str) -> &'static str {
     match rating {
         "g" | "general" => "General",
         // Danbooru added "general" and moved "s" to mean sensitive.
-        "s" if site.id == "danbooru" => "Sensitive",
+        "s" if site.booru_api == BooruApi::Danbooru => "Sensitive",
         "s" | "safe" => "Safe",
+        "suggestive" => "Suggestive",
+        "grimdark" => "Grimdark",
+        "semi-grimdark" => "Semi-grimdark",
+        "grotesque" => "Grotesque",
         "sensitive" => "Sensitive",
         "q" | "questionable" => "Questionable",
         "e" | "explicit" => "Explicit",
@@ -515,7 +518,7 @@ mod tests {
     #[test]
     fn booru_stats_show_score_and_rating() {
         let post = Post {
-            reply_count: 12,
+            score: Some(12),
             rating: "s".into(),
             ..Default::default()
         };

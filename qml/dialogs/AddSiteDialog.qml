@@ -6,23 +6,61 @@ IrisDialog {
     id: dialog
 
     property string problem
+    property bool detecting: false
+    property int serial: 0
+    onClosed: { ++serial; detecting = false }
+
+    Connections {
+        target: Backend
+        function onSiteDetected(request, result) {
+            if (request !== dialog.serial || !dialog.visible) return
+            dialog.detecting = false
+            if (result.error) {
+                dialog.problem = result.error
+                return
+            }
+            if (result.preset) {
+                dialog.close()
+                App.openSite(result.preset)
+                App.toast(qsTr("%1 is already built in").arg(result.name))
+                return
+            }
+            engine.current = result.engine
+            if (!name.text.trim()) name.text = result.name
+            dialog.add()
+        }
+    }
 
     title: qsTr("Add Site")
-    subtitle: qsTr("Any imageboard with a 4chan-compatible JSON API (vichan, Lainchan, …) or running LynxChan.")
+    subtitle: qsTr("Enter a site’s base URL to detect its API, or choose an engine manually.")
 
     function start() {
         name.clear()
         address.text = "https://"
-        engine.current = "yotsuba"
+        engine.current = "auto"
         layout.current = "board-dirs"
         thumbs.current = "jpg"
         nsfw.checked = true
         problem = ""
         open()
-        name.forceActiveFocus()
+        address.forceActiveFocus()
     }
 
     function add() {
+        if (detecting) return
+        if (engine.current === "auto") {
+            const base = address.text.trim().replace(/\/+$/, "")
+            const match = Backend.directory().find(e => (e.engine || e.preset) &&
+                ((e.origin && e.origin === base) || e.url.replace(/\/+$/, "") === base))
+            if (match && (!name.text.trim() || match.preset)) {
+                const id = Backend.addDirectorySite(match.url)
+                if (id) { close(); App.openSite(id); return }
+            }
+            problem = ""
+            detecting = true
+            Backend.detectSite(address.text, ++serial)
+            return
+        }
         const result = Backend.addSite({
             name: name.text, address: address.text, engine: engine.current,
             layout: layout.current, thumbs: thumbs.current, nsfw: nsfw.checked
@@ -31,13 +69,16 @@ IrisDialog {
         if (result.id) {
             close()
             App.toast(qsTr("Added %1").arg(name.text.trim()))
-            App.openSite(result.id)
+            // Backend.sites updates on the next event loop turn.
+            if (result.booru) App.openBoard(result.id, "posts")
+            else App.openSite(result.id)
         }
     }
 
-    IrisTextField { id: name; objectName: "siteName"; Layout.fillWidth: true; placeholderText: qsTr("Name"); onAccepted: dialog.add() }
+    IrisTextField { id: name; enabled: !dialog.detecting; objectName: "siteName"; Layout.fillWidth: true; placeholderText: engine.current === "auto" ? qsTr("Name (optional)") : qsTr("Name"); onAccepted: dialog.add() }
     IrisTextField {
         id: address
+        enabled: !dialog.detecting
         objectName: "siteAddress"
         Layout.fillWidth: true
         label: qsTr("Address")
@@ -47,12 +88,22 @@ IrisDialog {
     }
     FormRow {
         label: qsTr("Engine")
-        note: qsTr("vichan, Lainchan and 8kun are 4chan-style")
+        note: qsTr("Automatic detection checks public API endpoints")
         IrisComboBox {
             id: engine
             objectName: "siteEngine"
             label: qsTr("Engine")
-            model: [{ id: "yotsuba", name: qsTr("4chan-Style") }, { id: "lynxchan", name: "LynxChan" }]
+            enabled: !dialog.detecting
+            model: [
+                { id: "auto", name: qsTr("Automatic") },
+                { id: "yotsuba", name: qsTr("4chan-Style") },
+                { id: "lynxchan", name: "LynxChan" },
+                { id: "danbooru", name: "Danbooru" },
+                { id: "dapi", name: "Gelbooru / DAPI" },
+                { id: "moebooru", name: "Moebooru" },
+                { id: "philomena", name: "Philomena" },
+                { id: "e621", name: "e621" }
+            ]
             onChosen: id => current = id
         }
     }
@@ -100,6 +151,6 @@ IrisDialog {
     actions: [
         Item { Layout.fillWidth: true },
         IrisButton { text: qsTr("Cancel"); onClicked: dialog.close() },
-        IrisButton { objectName: "siteAdd"; primary: true; text: qsTr("Add"); onClicked: dialog.add() }
+        IrisButton { objectName: "siteAdd"; primary: true; enabled: !dialog.detecting; text: dialog.detecting ? qsTr("Detecting…") : qsTr("Add"); onClicked: dialog.add() }
     ]
 }

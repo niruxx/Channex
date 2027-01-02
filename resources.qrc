@@ -1,5 +1,6 @@
 <RCC>
   <qresource prefix="/">
+    <file alias="web/BoardWindow.qml">data/web/BoardWindow.qml</file>
     <file alias="icons/app.svg">data/icons/hicolor/scalable/apps/io.github.niruxx.Channex.svg</file>
     <file alias="icons/party-hat.svg">data/party-hat.svg</file>
     <file alias="icons/arrow-down.svg">data/icons/ui/arrow-down.svg</file>

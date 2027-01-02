@@ -48,6 +48,8 @@ QtObject {
     signal viewerRequested(var files, int index)
     signal replyRequested(string quoted)
     signal downloadRequested(var files)
+    signal directoryRequested()
+    signal webRequested(string address)
     signal addSiteRequested()
     signal addTagRequested()
     signal aboutRequested()

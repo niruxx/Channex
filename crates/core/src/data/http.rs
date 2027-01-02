@@ -17,6 +17,8 @@ const RETRY_DELAY: Duration = Duration::from_millis(500);
 
 #[derive(Debug, Error)]
 pub enum FetchError {
+    #[error("4chan no longer lists /{0}/")]
+    RetiredBoard(String),
     #[error("Couldn't connect: {0}")]
     Network(String),
     #[error("The site stopped sending data partway through")]

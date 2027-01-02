@@ -54,6 +54,16 @@ pub mod ffi {
         #[qinvokable]
         fn set_setting(self: &Backend, key: &QString, value: &QVariant);
 
+        #[qinvokable]
+        fn detect_site(self: &Backend, address: &QString, serial: i32);
+        #[qsignal]
+        fn site_detected(self: Pin<&mut Backend>, serial: i32, result: QVariant);
+
+        #[qinvokable]
+        fn directory(self: &Backend) -> QVariant;
+        #[qinvokable]
+        fn add_directory_site(self: &Backend, address: &QString) -> QString;
+
         /// Adds a custom site from the form's fields. Returns `{id}` or
         /// `{error}`.
         #[qinvokable]
@@ -179,6 +189,8 @@ pub mod ffi {
         #[qproperty(i32, total)]
         #[qproperty(QString, query, READ, WRITE = set_catalog_query, NOTIFY)]
         #[qproperty(QString, sort, READ, WRITE = set_catalog_sort, NOTIFY)]
+        #[qproperty(i32, page)]
+        #[qproperty(bool, has_next)]
         #[qproperty(QString, rating, READ, WRITE = set_rating, NOTIFY)]
         #[qproperty(QString, tag_type, READ, WRITE = set_tag_type, NOTIFY)]
         type Catalog = super::CatalogRust;
@@ -189,6 +201,8 @@ pub mod ffi {
         /// Fetches again; boorus search for the current query and rating.
         #[qinvokable]
         fn refresh(self: Pin<&mut Catalog>);
+        #[qinvokable]
+        fn change_page(self: Pin<&mut Catalog>, direction: i32);
         #[qinvokable]
         fn toggle_bookmark(self: &Catalog, thread: &QString) -> bool;
 

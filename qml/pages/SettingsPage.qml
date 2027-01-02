@@ -183,7 +183,7 @@ Rectangle {
             Section {
                 name: "sites"
                 Heading { text: qsTr("Custom Sites") }
-                Note { text: qsTr("Any 4chan-API-compatible (vichan, etc.) or LynxChan imageboard.") }
+                Note { text: qsTr("Add a compatible imageboard or booru, or choose a site from AllChans.") }
                 Repeater {
                     model: page.customSites
                     RowLayout {
@@ -212,6 +212,7 @@ Rectangle {
                     }
                 }
                 Note { visible: page.customSites.length === 0; text: qsTr("No custom sites yet."); color: Theme.textMuted }
+                IrisButton { iconName: "globe"; text: qsTr("Browse AllChans…"); onClicked: App.directoryRequested() }
                 IrisButton { iconName: "plus"; text: qsTr("Add Site…"); onClicked: App.addSiteRequested() }
                 Line {}
                 Heading { text: qsTr("Gelbooru API Access") }

@@ -11,6 +11,7 @@ Build-Depends: debhelper-compat (= 13),
  qt6-declarative-dev (>= 6.8),
  qt6-multimedia-dev (>= 6.8),
  qt6-svg-dev (>= 6.8),
+ qt6-webengine-dev (>= 6.8),
  desktop-file-utils
 Rules-Requires-Root: no
 Homepage: https://github.com/niruxx/Channex
@@ -27,6 +28,7 @@ Depends: ${shlibs:Depends}, ${misc:Depends},
  qml6-module-qtquick-templates,
  qml6-module-qtquick-window,
  qml6-module-qtmultimedia,
+ qml6-module-qtwebengine,
  qt6-svg-plugins
 Recommends: qt6-image-formats-plugins, qt6-wayland
 Description: Native Qt 6 viewer for chan-style imageboards

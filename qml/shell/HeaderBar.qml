@@ -117,6 +117,7 @@ Item {
             IrisMenu {
                 id: menu
                 IrisMenuItem { objectName: "menuSettings"; text: qsTr("Settings"); iconName: "settings"; shortcutText: "Ctrl+,"; onTriggered: App.show("settings") }
+                IrisMenuItem { text: qsTr("Browse AllChans…"); iconName: "globe"; onTriggered: App.directoryRequested() }
                 IrisMenuItem { text: qsTr("Add Site…"); iconName: "plus"; onTriggered: App.addSiteRequested() }
                 IrisMenuSeparator {}
                 IrisMenuItem { text: qsTr("Show Sidebar"); shortcutText: "F9"; checkable: true; checked: bar.window.roomy ? bar.window.sidebarWanted : bar.window.sidebarOpen; onTriggered: bar.window.toggleSidebar() }

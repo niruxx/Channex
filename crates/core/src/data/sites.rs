@@ -4,7 +4,13 @@
 use url::Url;
 
 use super::comment::{Inline, LinkTarget};
-use super::model::{Board, MediaLayout, PostEngine, Schema, Site};
+use super::model::{Board, BooruApi, MediaLayout, PostEngine, Schema, Site};
+
+/// 4chan's boards.json can still list boards removed from its directory
+/// after the December 2026 Global Rule 5 change.
+pub fn retired_board(site: &Site, board: &str) -> bool {
+    site.id == "4chan" && matches!(board, "gif" | "hc" | "hm" | "r" | "s" | "soc")
+}
 
 /// The built-in sites, in sidebar order.
 ///
@@ -58,6 +64,22 @@ pub fn presets() -> Vec<Site> {
             .collect::<Vec<_>>()
     };
 
+    let vichan =
+        |id: &str, name: &str, origin: &str, accent: &str, list: &[(&str, &str)], thumb: &str| {
+            Site {
+                id: id.into(),
+                name: name.into(),
+                api_origin: origin.into(),
+                site_origin: origin.into(),
+                media_origin: origin.into(),
+                accent: accent.into(),
+                nsfw: true,
+                favicon: format!("{origin}/favicon.ico"),
+                default_boards: boards(list),
+                thumb_ext: Some(thumb.into()),
+                ..Default::default()
+            }
+        };
     vec![
         Site {
             id: "4chan".into(),
@@ -104,24 +126,114 @@ pub fn presets() -> Vec<Site> {
             thumb_ext: Some(".png".into()),
             ..Default::default()
         },
-        booru_preset("safebooru", "Safebooru", "https://safebooru.org", "#6688aa"),
-        booru_preset("gelbooru", "Gelbooru", "https://gelbooru.com", "#9b6a9b"),
+        vichan(
+            "sushichan",
+            "Sushichan",
+            "https://sushigirl.cafe",
+            "#da8794",
+            &[
+                ("lounge", "Lounge"),
+                ("yakuza", "Yakuza"),
+                ("arcade", "Arcade"),
+                ("kawaii", "Kawaii"),
+                ("kitchen", "Kitchen"),
+                ("tunes", "Tunes"),
+                ("culture", "Culture"),
+                ("silicon", "Silicon"),
+                ("otaku", "Otaku"),
+                ("hell", "Hell"),
+            ],
+            ".png",
+        ),
+        vichan(
+            "wizchan",
+            "Wizchan",
+            "https://wizchan.org",
+            "#8294ae",
+            &[
+                ("wiz", "Wizardry"),
+                ("dep", "Depression"),
+                ("hob", "Hobbies"),
+                ("lounge", "Lounge"),
+                ("jp", "Japan"),
+                ("meta", "Meta"),
+                ("games", "Games"),
+                ("music", "Music"),
+            ],
+            "original",
+        ),
+        booru_preset(
+            "safebooru",
+            "Safebooru",
+            "https://safebooru.org",
+            "#6688aa",
+            BooruApi::Dapi,
+        ),
+        booru_preset(
+            "gelbooru",
+            "Gelbooru",
+            "https://gelbooru.com",
+            "#9b6a9b",
+            BooruApi::Dapi,
+        ),
         booru_preset(
             "danbooru",
             "Danbooru",
             "https://danbooru.donmai.us",
             "#a68b62",
+            BooruApi::Danbooru,
         ),
-        booru_preset("yandere", "Yandere", "https://yande.re", "#c8789a"),
-        booru_preset("konachan", "Konachan", "https://konachan.com", "#7197bb"),
+        booru_preset(
+            "yandere",
+            "Yandere",
+            "https://yande.re",
+            "#c8789a",
+            BooruApi::Moebooru,
+        ),
+        booru_preset(
+            "konachan",
+            "Konachan",
+            "https://konachan.com",
+            "#7197bb",
+            BooruApi::Moebooru,
+        ),
+        booru_preset(
+            "safebooru-donmai",
+            "Safe Danbooru",
+            "https://safebooru.donmai.us",
+            "#538fbe",
+            BooruApi::Danbooru,
+        ),
+        booru_preset(
+            "derpibooru",
+            "Derpibooru",
+            "https://derpibooru.org",
+            "#488aca",
+            BooruApi::Philomena,
+        ),
+        booru_preset(
+            "e926",
+            "e926",
+            "https://e926.net",
+            "#568fc3",
+            BooruApi::E621,
+        ),
+        booru_preset(
+            "e621",
+            "e621",
+            "https://e621.net",
+            "#455b88",
+            BooruApi::E621,
+        ),
     ]
 }
 
-fn booru_preset(id: &str, name: &str, origin: &str, accent: &str) -> Site {
+fn booru_preset(id: &str, name: &str, origin: &str, accent: &str, booru_api: BooruApi) -> Site {
     Site {
         id: id.into(),
         name: name.into(),
         schema: Schema::Booru,
+        booru_api,
         api_origin: origin.into(),
         site_origin: origin.into(),
         media_origin: origin.into(),
@@ -199,6 +311,7 @@ pub fn custom_site(id: String, input: &CustomSiteInput) -> Result<Site, CustomSi
         id,
         name: name.to_owned(),
         schema: input.schema,
+        booru_api: BooruApi::default(),
         media_layout: input.media_layout,
         favicon: format!("{origin}/favicon.ico"),
         api_origin: origin.clone(),
@@ -212,7 +325,9 @@ pub fn custom_site(id: String, input: &CustomSiteInput) -> Result<Site, CustomSi
         thumb_ext: None,
         post_engine: match input.schema {
             Schema::Lynxchan => PostEngine::Lynxchan,
-            Schema::Yotsuba | Schema::Booru => PostEngine::External,
+            Schema::Yotsuba | Schema::Makaba | Schema::Jschan | Schema::Booru => {
+                PostEngine::External
+            }
         },
         default_boards: Vec::new(),
     })
@@ -220,7 +335,7 @@ pub fn custom_site(id: String, input: &CustomSiteInput) -> Result<Site, CustomSi
 
 /// `https://example.org/` → `https://example.org`; anything that isn't
 /// an http(s) URL with a host → `None`.
-fn normalize_origin(input: &str) -> Option<String> {
+pub(crate) fn normalize_origin(input: &str) -> Option<String> {
     let url = Url::parse(input.trim()).ok()?;
     if !matches!(url.scheme(), "http" | "https") || url.host_str().is_none() {
         return None;
@@ -242,21 +357,46 @@ pub struct ThreadRef {
 pub fn resolve_thread_url(input: &str, sites: &[Site]) -> Option<ThreadRef> {
     let url = Url::parse(input.trim()).ok()?;
     let host = url.host_str()?;
-    let (board, thread_id) = thread_path(&url)?;
-
-    sites
-        .iter()
-        .find(|s| {
-            Url::parse(&s.site_origin)
-                .ok()
-                .and_then(|o| o.host_str().map(|h| h.eq_ignore_ascii_case(host)))
-                .unwrap_or(false)
-        })
-        .map(|s| ThreadRef {
-            site_id: s.id.clone(),
+    sites.iter().find_map(|site| {
+        let origin = Url::parse(&site.site_origin).ok()?;
+        if origin.host_str()? != host || origin.port() != url.port() {
+            return None;
+        }
+        let (board, thread_id) = if site.schema == Schema::Booru {
+            let path = url.path().trim_end_matches('/');
+            let id = match site.booru_api {
+                BooruApi::Philomena => path.strip_prefix("/images/")?.to_owned(),
+                BooruApi::Moebooru => path
+                    .strip_prefix("/post/show/")?
+                    .split('/')
+                    .next()?
+                    .to_owned(),
+                BooruApi::Dapi => {
+                    let param = |key: &str| {
+                        url.query_pairs()
+                            .find(|(k, _)| k == key)
+                            .map(|(_, v)| v.into_owned())
+                    };
+                    if path != "/index.php" || param("page")? != "post" || param("s")? != "view" {
+                        return None;
+                    }
+                    param("id")?
+                }
+                _ => path.strip_prefix("/posts/")?.to_owned(),
+            };
+            if id.is_empty() || !id.bytes().all(|b| b.is_ascii_digit()) {
+                return None;
+            }
+            ("posts".into(), id)
+        } else {
+            thread_path(&url)?
+        };
+        (!retired_board(site, &board)).then(|| ThreadRef {
+            site_id: site.id.clone(),
             board,
             thread_id,
         })
+    })
 }
 
 /// The board and thread number in a thread page's path.
@@ -270,7 +410,9 @@ fn thread_path(url: &Url) -> Option<(String, String)> {
         })
         .collect();
     let (board, thread_id) = match segments.as_slice() {
-        [board, kind, id, ..] if kind == "thread" => (board.clone(), id.clone()),
+        [board, kind, id, ..] if kind == "thread" => {
+            (board.clone(), id.trim_end_matches(".html").to_owned())
+        }
         [board, kind, file, ..] if kind == "res" => {
             (board.clone(), file.strip_suffix(".html")?.to_owned())
         }
@@ -340,11 +482,17 @@ mod tests {
                 "4chan",
                 "8kun",
                 "lainchan",
+                "sushichan",
+                "wizchan",
                 "safebooru",
                 "gelbooru",
                 "danbooru",
                 "yandere",
-                "konachan"
+                "konachan",
+                "safebooru-donmai",
+                "derpibooru",
+                "e926",
+                "e621"
             ]
         );
         assert!(!preset("lainchan").unwrap().default_boards.is_empty());
@@ -358,6 +506,31 @@ mod tests {
         let codes: Vec<_> = merged.iter().map(|b| b.code.as_str()).collect();
         assert_eq!(codes, ["a", "g", "v"]);
         assert_eq!(merged[2].title, "Live V");
+    }
+
+    #[test]
+    fn retired_boards_are_specific_to_fourchan() {
+        let sites = presets();
+        for board in ["gif", "hc", "hm", "r", "s", "soc"] {
+            let url = format!("https://boards.4chan.org/{board}/thread/123");
+            assert!(resolve_thread_url(&url, &sites).is_none());
+            assert!(!retired_board(&preset("lainchan").unwrap(), board));
+        }
+        for board in ["r9k", "trash", "wsg", "wsr", "h"] {
+            assert!(!retired_board(&preset("4chan").unwrap(), board));
+        }
+    }
+
+    #[test]
+    fn booru_links_round_trip() {
+        let sites = presets();
+        for site in sites.iter().filter(|s| s.schema == Schema::Booru) {
+            let url = crate::data::adapters::thread_web_url(site, "posts", "123");
+            let target = resolve_thread_url(&url, &sites).unwrap();
+            assert_eq!(target.site_id, site.id);
+            assert_eq!(target.thread_id, "123");
+            assert_eq!(target.board, "posts");
+        }
     }
 
     #[test]

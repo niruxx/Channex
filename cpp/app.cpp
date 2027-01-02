@@ -1,6 +1,9 @@
 #include "app.h"
 
 #include <QApplication>
+#ifdef CHANNEX_WEBENGINE
+#include <QtWebEngineQuick/qtwebenginequickglobal.h>
+#endif
 #include <QIcon>
 #include <QMessageBox>
 #include <QQmlApplicationEngine>
@@ -23,6 +26,9 @@ int runApp(const QString &version, const QString &url) {
     static char *argv[] = {name, nullptr};
     // QApplication rather than QGuiApplication: desktops only offer their
     // own file dialogs to it.
+#ifdef CHANNEX_WEBENGINE
+    QtWebEngineQuick::initialize();
+#endif
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("channex"));
     QApplication::setApplicationDisplayName(QStringLiteral("Channex"));
@@ -50,7 +56,11 @@ int runApp(const QString &version, const QString &url) {
     engine.addImageProvider(QStringLiteral("remote"), new RemoteImageProvider);
     engine.addImageProvider(QStringLiteral("media"), new MediaImageProvider);
     engine.addImageProvider(QStringLiteral("icon"), new IconProvider);
-    engine.setInitialProperties({{QStringLiteral("startUrl"), url}});
+    QVariantMap initial{{QStringLiteral("startUrl"), url}};
+#ifdef CHANNEX_WEBENGINE
+    initial.insert(QStringLiteral("webAvailable"), true);
+#endif
+    engine.setInitialProperties(initial);
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); },
         Qt::QueuedConnection);

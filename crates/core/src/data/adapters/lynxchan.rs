@@ -162,7 +162,7 @@ pub fn parse_thread(site: &Site, thread_id: &str, value: &Value) -> Result<Threa
     Ok(Thread { op, replies })
 }
 
-fn parse_file(site: &Site, raw: &Value) -> PostFile {
+pub(super) fn parse_file(site: &Site, raw: &Value) -> PostFile {
     let path = str_of(raw, "path");
     let thumb = str_of(raw, "thumb");
     let url = resolve(site, &path);

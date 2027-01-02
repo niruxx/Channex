@@ -19,7 +19,7 @@ jobs:
     container: archlinux:latest
     steps:
       - name: Install build tools
-        run: pacman -Syu --noconfirm --needed base-devel git rust qt6-base qt6-declarative qt6-multimedia qt6-multimedia-ffmpeg qt6-svg cmake desktop-file-utils
+        run: pacman -Syu --noconfirm --needed base-devel git rust qt6-base qt6-declarative qt6-multimedia qt6-multimedia-ffmpeg qt6-svg qt6-webengine cmake desktop-file-utils
       - uses: actions/checkout@v4
       - name: Build with makepkg
         # makepkg refuses to run as root.
@@ -54,7 +54,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends build-essential dpkg-dev debhelper cargo rustc pkgconf cmake ca-certificates git \
-            qt6-base-dev qt6-declarative-dev qt6-multimedia-dev qt6-svg-dev desktop-file-utils
+            qt6-base-dev qt6-declarative-dev qt6-multimedia-dev qt6-svg-dev qt6-webengine-dev desktop-file-utils
       - uses: actions/checkout@v4
       - run: packaging/debian/build-deb.sh
       - name: Install and verify package
@@ -80,7 +80,7 @@ jobs:
     container: fedora:43
     steps:
       - name: Install build tools
-        run: dnf install -y rpm-build cargo rust gcc-c++ cmake git tar gzip make qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtmultimedia-devel qt6-qtsvg-devel desktop-file-utils
+        run: dnf install -y rpm-build cargo rust gcc-c++ cmake git tar gzip make qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtmultimedia-devel qt6-qtsvg-devel qt6-qtwebengine-devel desktop-file-utils
       - uses: actions/checkout@v4
       - run: packaging/fedora/build-rpm.sh
       - name: Install and verify package

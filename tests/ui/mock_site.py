@@ -254,7 +254,16 @@ class Handler(BaseHTTPRequestHandler):
         if kind == "booru":
             from urllib.parse import parse_qs
             if path == "/posts.json":
-                return self.send(booru(f"http://{self.headers['Host']}", parse_qs(query).get("tags", [""])[0]))
+                params = parse_qs(query)
+                tags = params.get("tags", [""])[0]
+                posts = booru(f"http://{self.headers['Host']}", tags)
+                if "chartags:>0" in tags:
+                    posts = []
+                if "order:score" in tags:
+                    posts.sort(key=lambda p: -p["score"])
+                if not tags and params.get("page", ["1"])[0] == "1":
+                    posts = [dict(posts[i % len(posts)], id=8000+i) for i in range(100)]
+                return self.send(posts)
         elif kind == "lynxchan":
             if path == "/boards.js":
                 return self.send({"boards": [{"boardUri": "tech", "boardName": "Technology", "boardDescription": "Computers"}]})

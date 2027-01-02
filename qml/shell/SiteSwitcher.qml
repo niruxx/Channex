@@ -158,6 +158,13 @@ T.AbstractButton {
                     onClicked: button.showHidden = !button.showHidden
                 }
                 IrisMenuItem {
+                    objectName: "allChans"
+                    width: parent.width
+                    iconName: "globe"
+                    text: qsTr("Browse AllChans…")
+                    onClicked: { popup.close(); App.directoryRequested() }
+                }
+                IrisMenuItem {
                     objectName: "addSite"
                     width: parent.width
                     iconName: "plus"

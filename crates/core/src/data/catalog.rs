@@ -78,7 +78,10 @@ pub fn filter_and_sort<P: Borrow<Post>>(posts: &[P], query: &str, mode: SortMode
         let (pa, pb): (&Post, &Post) = (posts[a].borrow(), posts[b].borrow());
         pb.sticky.cmp(&pa.sticky).then_with(|| match mode {
             SortMode::Bump => std::cmp::Ordering::Equal,
-            SortMode::Replies => pb.reply_count.cmp(&pa.reply_count),
+            SortMode::Replies => {
+                let rank = |p: &Post| p.score.unwrap_or(i64::from(p.reply_count));
+                rank(pb).cmp(&rank(pa))
+            }
             SortMode::Images => pb.image_count.cmp(&pa.image_count),
             SortMode::Newest => pb.timestamp.cmp(&pa.timestamp),
             SortMode::Oldest => pa.timestamp.cmp(&pb.timestamp),

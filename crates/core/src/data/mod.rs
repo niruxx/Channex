@@ -12,6 +12,7 @@
 //! - [`posting`]: replying to LynxChan threads
 
 pub mod adapters;
+pub mod allchans;
 pub mod cache;
 pub mod catalog;
 pub mod comment;

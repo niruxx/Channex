@@ -171,3 +171,156 @@ async fn lynxchan_endchan() {
         "captcha isn't an image"
     );
 }
+
+#[tokio::test]
+#[ignore]
+async fn new_sushichan() {
+    walk("sushichan", "silicon").await;
+}
+
+#[tokio::test]
+#[ignore]
+async fn new_wizchan() {
+    walk("wizchan", "lounge").await;
+}
+
+async fn check_booru(id: &str) {
+    let client = HttpClient::new().unwrap();
+    let site = preset(id).unwrap();
+    println!("Checking {id}");
+    let posts = fetch_catalog(&client, &site, "posts").await.unwrap();
+    let post = posts
+        .iter()
+        .find(|p| !p.files.is_empty())
+        .expect("a post with media");
+    assert!(!post.id.is_empty());
+    assert!(post.files[0].thumb_url.starts_with("https://"));
+    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+    let thread = fetch_thread(&client, &site, "posts", &post.id)
+        .await
+        .unwrap();
+    assert_eq!(thread.op.id, post.id);
+    assert_eq!(thread.op.files[0].url, post.files[0].url);
+    let (tags, rating) = match id {
+        "derpibooru" => ("safe", "safe"),
+        "e621" | "e926" => ("rating:s", "s"),
+        _ => ("rating:g", "g"),
+    };
+    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+    let page = channex_core::data::adapters::fetch_catalog_page(&client, &site, "posts", tags, 2)
+        .await
+        .unwrap();
+    assert!(!page.is_empty());
+    assert!(page.iter().all(|p| p.rating == rating), "{id} rating");
+    let thumb = &page.iter().find_map(|p| p.files.first()).unwrap().thumb_url;
+    assert!(!client.get_bytes(thumb).await.unwrap().is_empty());
+}
+
+#[tokio::test]
+#[ignore]
+async fn new_derpibooru() {
+    check_booru("derpibooru").await;
+}
+
+#[tokio::test]
+#[ignore]
+async fn new_e926() {
+    check_booru("e926").await;
+}
+
+#[tokio::test]
+#[ignore]
+async fn new_e621() {
+    check_booru("e621").await;
+}
+
+#[tokio::test]
+#[ignore]
+async fn new_safebooru_donmai() {
+    check_booru("safebooru-donmai").await;
+}
+
+#[tokio::test]
+#[ignore]
+async fn new_danbooru() {
+    check_booru("danbooru").await;
+}
+
+#[tokio::test]
+#[ignore]
+async fn global_booru_search() {
+    use channex_core::data::{
+        adapters::booru,
+        catalog::SortMode,
+        model::{BooruApi, BooruTagCategory},
+    };
+    let client = HttpClient::new().unwrap();
+    for id in ["danbooru", "safebooru-donmai", "derpibooru", "e621", "e926"] {
+        let site = preset(id).unwrap();
+        let category =
+            (site.booru_api == BooruApi::Danbooru).then_some(BooruTagCategory::Character);
+        let mut last = None;
+        for page in 1..=2 {
+            let url = booru::search_url(&site, "", page, SortMode::Oldest, category);
+            let posts = booru::parse_catalog(&site, &client.get_json(&url).await.unwrap()).unwrap();
+            assert!(!posts.is_empty());
+            if let Some(kind) = category {
+                assert!(
+                    posts.iter().all(|p| p.tag_categories.contains_key(&kind)),
+                    "{id} category"
+                );
+            }
+            let key = |p: &channex_core::data::model::Post| {
+                if site.booru_api == BooruApi::Philomena {
+                    p.timestamp
+                } else {
+                    p.id.parse().unwrap()
+                }
+            };
+            let first = key(&posts[0]);
+            assert!(last.is_none_or(|prev| prev <= first), "{id} page order");
+            last = Some(key(posts.last().unwrap()));
+            println!("{id} page {page}: {first} to {}", last.unwrap());
+            tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+        }
+    }
+}
+
+#[tokio::test]
+#[ignore]
+async fn allchans_native_sites() {
+    use channex_core::data::allchans::DIRECTORY;
+    let client = HttpClient::new().unwrap();
+    let mut tasks = tokio::task::JoinSet::new();
+    let limit = std::sync::Arc::new(tokio::sync::Semaphore::new(4));
+    for entry in DIRECTORY.iter().filter(|e| e.engine.is_some()) {
+        let site = entry.native_site().unwrap();
+        let client = client.clone();
+        let limit = limit.clone();
+        tasks.spawn(async move {
+            let _permit = limit.acquire().await.unwrap();
+            let board = &site.default_boards[0].code;
+            let result = async {
+                let posts = fetch_catalog(&client, &site, board).await?;
+                let post = posts
+                    .iter()
+                    .find(|p| !p.files.is_empty())
+                    .or(posts.first())
+                    .unwrap();
+                let t = fetch_thread(&client, &site, board, &post.id).await?;
+                assert_eq!(t.op.id, post.id);
+                Ok::<_, channex_core::data::http::FetchError>(t.post_count())
+            }
+            .await;
+            println!("{} /{} / {:?}", site.name, board, result);
+            result.is_ok()
+        });
+    }
+    let mut failures = 0;
+    while let Some(item) = tasks.join_next().await {
+        if !item.unwrap() {
+            failures += 1;
+        }
+    }
+    assert_eq!(failures, 0);
+}

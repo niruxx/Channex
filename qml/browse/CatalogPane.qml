@@ -176,11 +176,16 @@ Rectangle {
                 objectName: "sort"
                 plain: true
                 label: qsTr("Sort")
-                model: [
-                    { id: "bump", name: pane.booru ? qsTr("Posts (latest first)") : qsTr("Threads (latest bump)") },
-                    { id: "newest", name: pane.booru ? qsTr("Posts (newest first)") : qsTr("Threads (newest first)") },
-                    { id: "oldest", name: pane.booru ? qsTr("Posts (oldest first)") : qsTr("Threads (oldest first)") },
-                    { id: "replies", name: pane.booru ? qsTr("Highest score") : qsTr("Most replies") },
+                model: pane.booru ? [
+                    { id: "bump", name: qsTr("Site default") },
+                    { id: "newest", name: qsTr("Newest first") },
+                    { id: "oldest", name: qsTr("Oldest first") },
+                    { id: "replies", name: qsTr("Highest score") }
+                ] : [
+                    { id: "bump", name: qsTr("Threads (latest bump)") },
+                    { id: "newest", name: qsTr("Threads (newest first)") },
+                    { id: "oldest", name: qsTr("Threads (oldest first)") },
+                    { id: "replies", name: qsTr("Most replies") },
                     { id: "images", name: qsTr("Most images") }
                 ]
                 current: pane.catalog.sort
@@ -219,9 +224,16 @@ Rectangle {
             spacing: Theme.spaceS
             IrisComboBox {
                 objectName: "rating"
+                visible: pane.catalog.site !== "e926" && pane.catalog.site !== "safebooru-donmai"
                 Layout.fillWidth: true
                 label: qsTr("Content rating")
-                model: [{ id: "", name: qsTr("Any rating") }].concat(pane.catalog.site === "danbooru"
+                readonly property var anyRating: [{ id: "", name: qsTr("Any rating") }]
+                model: pane.site?.booruApi === "philomena" ? anyRating.concat([
+                    { id: "safe", name: qsTr("Safe") }, { id: "suggestive", name: qsTr("Suggestive") },
+                    { id: "questionable", name: qsTr("Questionable") }, { id: "explicit", name: qsTr("Explicit") },
+                    { id: "semi-grimdark", name: qsTr("Semi-grimdark") }, { id: "grimdark", name: qsTr("Grimdark") },
+                    { id: "grotesque", name: qsTr("Grotesque") }
+                ]) : anyRating.concat(pane.site?.booruApi === "danbooru"
                     ? [{ id: "g", name: qsTr("General") }, { id: "s", name: qsTr("Sensitive") }]
                     : [{ id: "s", name: qsTr("Safe") }],
                     [{ id: "q", name: qsTr("Questionable") }, { id: "e", name: qsTr("Explicit") }])
@@ -230,7 +242,7 @@ Rectangle {
             }
             IrisComboBox {
                 objectName: "tagType"
-                visible: pane.catalog.site === "danbooru"
+                visible: pane.site?.booruApi === "danbooru"
                 Layout.fillWidth: true
                 label: qsTr("Tag type")
                 model: [
@@ -262,7 +274,7 @@ Rectangle {
                 objectName: "catalogError"
                 anchors.fill: parent
                 visible: pane.catalog.error !== ""
-                title: qsTr("Couldn't Load This Board")
+                title: pane.booru ? qsTr("Couldn't Load Posts") : qsTr("Couldn't Load This Board")
                 message: pane.catalog.error
                 onAction: pane.catalog.refresh()
             }
@@ -270,7 +282,7 @@ Rectangle {
                 objectName: "catalogEmpty"
                 anchors.fill: parent
                 visible: pane.catalog.board !== "" && !pane.catalog.loading && !pane.catalog.error && pane.catalog.model.count === 0
-                title: pane.catalog.total > 0 ? qsTr("No Matching Threads") : pane.booru ? qsTr("No Results") : qsTr("No Threads")
+                title: pane.catalog.total > 0 ? (pane.booru ? qsTr("No Matching Posts") : qsTr("No Matching Threads")) : pane.booru ? qsTr("No Results") : qsTr("No Threads")
                 message: pane.catalog.total > 0 || pane.booru ? qsTr("Try a different search.") : qsTr("This board is empty right now.")
             }
             IrisEmptyState {
@@ -279,6 +291,27 @@ Rectangle {
                 iconName: "grid"
                 title: qsTr("Choose a Board")
                 message: qsTr("Pick a board from the sidebar to see its threads.")
+            }
+        }
+        RowLayout {
+            visible: pane.booru && (pane.catalog.page > 1 || pane.catalog.hasNext)
+            Layout.alignment: Qt.AlignHCenter
+            Layout.bottomMargin: Theme.spaceXs
+            spacing: Theme.spaceM
+            IrisIconButton {
+                objectName: "previousBooruPage"
+                iconName: "chevron-left"
+                tip: qsTr("Previous page")
+                enabled: !pane.catalog.loading && pane.catalog.page > 1
+                onClicked: pane.catalog.changePage(-1)
+            }
+            IrisText { text: qsTr("Page %1").arg(pane.catalog.page); color: Theme.textSecondary }
+            IrisIconButton {
+                objectName: "nextBooruPage"
+                iconName: "chevron-right"
+                tip: qsTr("Next page")
+                enabled: !pane.catalog.loading && pane.catalog.hasNext
+                onClicked: pane.catalog.changePage(1)
             }
         }
     }

@@ -421,3 +421,58 @@ fn cancelling_frees_a_stuck_read_at_once() {
     assert_eq!(handle.join().unwrap(), Err(StreamError::Cancelled));
     assert!(start.elapsed() < Duration::from_millis(500));
 }
+
+#[tokio::test]
+async fn automatic_site_detection() {
+    use channex_core::data::adapters::detect::detect;
+    let client = HttpClient::new().unwrap();
+    for (path, body, engine) in [
+        ("/boards.json", r#"[{"uri":"g"}]"#, "yotsuba"),
+        (
+            "/boards.js?json=1",
+            r#"{"boards":[{"boardUri":"tech"}]}"#,
+            "lynxchan",
+        ),
+        (
+            "/posts.json?limit=1",
+            r#"[{"id":1,"tag_string":"test"}]"#,
+            "danbooru",
+        ),
+        (
+            "/posts.json?limit=1",
+            r#"{"posts":[{"file":{},"tags":{}}]}"#,
+            "e621",
+        ),
+        (
+            "/post.json?limit=1",
+            r#"[{"id":1,"tags":"test"}]"#,
+            "moebooru",
+        ),
+        (
+            "/index.php?page=dapi&s=post&q=index&json=1&limit=1",
+            r#"{"post":[{"id":1,"tags":"test"}]}"#,
+            "dapi",
+        ),
+        (
+            "/api/v1/json/search/images?q=*&per_page=1",
+            r#"{"images":[],"total":0}"#,
+            "philomena",
+        ),
+    ] {
+        let mock = MockSite::start();
+        mock.route(path, Reply::Bytes(body.as_bytes().to_vec()));
+        assert_eq!(detect(&client, &mock.origin).await.unwrap().engine, engine);
+    }
+    let mock = MockSite::start();
+    mock.route("/boards.json", Reply::Bytes(b"<html>error</html>".to_vec()));
+    assert!(detect(&client, &mock.origin).await.is_err());
+    assert!(detect(&client, "file:///tmp/test").await.is_err());
+    assert_eq!(
+        detect(&client, "https://sushigirl.cafe/")
+            .await
+            .unwrap()
+            .preset
+            .as_deref(),
+        Some("sushichan")
+    );
+}

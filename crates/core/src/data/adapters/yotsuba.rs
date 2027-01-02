@@ -23,7 +23,10 @@ pub fn catalog_url(site: &Site, board: &str) -> String {
 pub fn thread_url(site: &Site, board: &str, thread_id: &str) -> String {
     // 4chan serves thread JSON under /thread/; vichan-family engines
     // mirror their HTML paths under /res/.
-    let dir = if site.media_layout == MediaLayout::FlatCdn {
+    let dir = if matches!(
+        site.media_layout,
+        MediaLayout::FlatCdn | MediaLayout::ThreadDirs
+    ) {
         "thread"
     } else {
         "res"
@@ -32,7 +35,10 @@ pub fn thread_url(site: &Site, board: &str, thread_id: &str) -> String {
 }
 
 pub fn thread_web_url(site: &Site, board: &str, thread_id: &str) -> String {
-    if site.media_layout == MediaLayout::FlatCdn {
+    if matches!(
+        site.media_layout,
+        MediaLayout::FlatCdn | MediaLayout::ThreadDirs
+    ) {
         format!("{}/{}/thread/{}", site.site_origin, board, thread_id)
     } else {
         format!("{}/{}/res/{}.html", site.site_origin, board, thread_id)
@@ -56,7 +62,11 @@ fn media_urls_for(
     let thumb_ext = if ext.eq_ignore_ascii_case(".svg") {
         ".svg"
     } else {
-        site.thumb_ext.as_deref().unwrap_or(".jpg")
+        match site.thumb_ext.as_deref() {
+            Some("original") if !VIDEO_EXTS.contains(&ext) => ext,
+            Some("original") | None => ".jpg",
+            Some(other) => other,
+        }
     };
     match layout {
         MediaLayout::FlatCdn => (
@@ -66,6 +76,10 @@ fn media_urls_for(
         MediaLayout::FileStore => (
             format!("{m}/file_store/{tim}{ext}"),
             format!("{m}/file_store/thumb/{tim}{thumb_ext}"),
+        ),
+        MediaLayout::ThreadDirs => (
+            format!("{m}/{board}/src/{tim}{ext}"),
+            format!("{m}/{board}/thumb/{tim}s.jpg"),
         ),
         MediaLayout::BoardDirs => (
             format!("{m}/{board}/src/{tim}{ext}"),
@@ -123,6 +137,24 @@ pub fn parse_boards(value: &Value) -> Result<Vec<Board>, FetchError> {
 
 /// `catalog.json`: pages of `{"threads": [...]}`, kept in site order.
 pub fn parse_catalog(site: &Site, board: &str, value: &Value) -> Result<Vec<Post>, FetchError> {
+    // WapChan and 39Chan serve LynxChan-style catalogs with vichan threads.
+    if let Some(threads) = value["threads"].as_array() {
+        return super::lynxchan::parse_catalog(site, &value["threads"]).map(|mut posts| {
+            for (post, raw) in posts.iter_mut().zip(threads) {
+                post.reply_count = u32_of(raw, "replyCount");
+                post.image_count = u32_of(raw, "imageCount");
+                post.timestamp = super::lynxchan::parse_iso8601_ms(&str_of(raw, "createdAt"))
+                    .unwrap_or_default();
+                post.files = raw["files"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|f| super::lynxchan::parse_file(site, f))
+                    .collect();
+            }
+            posts
+        });
+    }
     let pages = value
         .as_array()
         .ok_or_else(|| FetchError::Parse("catalog.json isn't a list of pages".into()))?;
@@ -175,6 +207,7 @@ pub fn parse_post(site: &Site, board: &str, raw: &Value) -> Post {
         subject: decode_text(&str_of(raw, "sub")),
         rating: String::new(),
         tag_categories: Default::default(),
+        score: None,
         timestamp: i64_of(raw, "time") * 1000,
         comment: Comment::from_html(&str_of(raw, "com")),
         files,

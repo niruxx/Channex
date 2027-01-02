@@ -10,9 +10,8 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-Channex is a native desktop app for browsing imageboards: 4chan, 8kun,
-Lainchan, Safebooru, Gelbooru, Danbooru, Yandere, Konachan, and any other
-site with a 4chan-compatible API (vichan) or running LynxChan. Its
+Channex is a native desktop app for browsing threaded imageboards and
+tag-based boorus. Its
 interface, **Iris**, is Qt 6 / QML on top of a Rust core, and looks the same
 on every desktop.
 
@@ -40,19 +39,50 @@ on every desktop.
 | <img src="data/branding/animated/panes.svg" width="48" alt=""><br>**Three panes**<br>Boards, threads and the open thread, side by side | <img src="data/branding/animated/threads.svg" width="48" alt=""><br>**Real threads**<br>Quote previews, reply lists, search and jumps back | <img src="data/branding/animated/viewer.svg" width="48" alt=""><br>**Media viewer**<br>Images, GIFs and streamed videos, full-window |
 | <img src="data/branding/animated/bookmarks.svg" width="48" alt=""><br>**Bookmarks**<br>They count new replies since you last looked | <img src="data/branding/animated/downloads.svg" width="48" alt=""><br>**Downloads**<br>Pick files from a thread, with progress and retries | <img src="data/branding/animated/themes.svg" width="48" alt=""><br>**Themes**<br>Dark, light, your desktop's colors, or five classics |
 
+### Browse AllChans
+
+Choose **Browse AllChans** in the site switcher or main menu. Search by
+name or domain. The directory uses a 31 December 2026 snapshot of
+[AllChans](https://allchans.org/) with 120 entries.
+
+- **Native** lists the built-in sites and additional sites with compatible
+  catalogs and threads. **Add** saves a site in the sidebar. Remove it
+  under Settings → Sites. Sites without a board index use a bundled list.
+- **Web** opens the original site in a separate private Channex window.
+  Native filters, thumbnail blurring, saved threads and downloads do not
+  apply to web pages. The external browser button opens the current URL.
+  The directory includes 5chan.app as a web entry.
+- **Responding** includes sites that returned an access check. This
+  records the last review, not live uptime. **All entries** also shows
+  sites that were unavailable. A responding address may lead to an
+  archive, redirect, or verification page.
+
 ### In detail
 
 - **Three panes:** boards, threads and the open thread side by side. Each
   can be resized or hidden, and narrow windows show one at a time.
-- **Sites and boards:** 4chan, 8kun, Lainchan, Safebooru, Gelbooru,
-  Danbooru, Yandere and Konachan built in, plus any
-  custom 4chan-style or LynxChan site. Each site's board list is fetched
-  live (with a built-in fallback), can be filtered, and boards can be
-  hidden from the sidebar.
+- **Sites and boards** include 4chan, 8kun, Lainchan, Sushichan and Wizchan.
+  Channex uses built-in board lists where a site has no public index.
+  You can filter boards and hide them from the sidebar.
+- **Boorus** include Safebooru, Gelbooru, Danbooru, Safe Danbooru,
+  Yandere, Konachan, Derpibooru, e926 and e621.
+- **Add Site** accepts a base URL such as `https://example.org`. Leave the
+  engine on Automatic to check for a 4chan-style, LynxChan, Danbooru,
+  Gelbooru (DAPI), Moebooru, Philomena or e621 API. The hostname becomes
+  the name if you leave it blank. Built-in addresses open the existing site.
+  If detection fails, choose the engine manually. For custom 4chan-style
+  sites, manual setup also lets you adjust media folders and thumbnail format.
+  Sites that require authentication or block app requests may still be unavailable.
 - **Catalog:** grid, compact grid or list; just type to search (or paste a thread link
   to jump to it); sort by latest bump, replies, images or age, with
   stickies first. NSFW and spoiler thumbnails are blurred until clicked.
-  Booru catalogs can filter by rating; Danbooru also filters by tag type.
+  Booru catalogs can filter by rating. Danbooru also supports
+  filtering by tag type. For Philomena, separate tags with commas
+  (for example, `landscape, blue sky`).
+  Use the arrows below the catalog to browse more results. Changing
+  the search, rating, sort order or tag category returns to page one.
+  The site sorts and filters results before pagination. Danbooru may
+  reject combined filters that exceed its guest search limit.
   Saved tag searches appear in the sidebar under each booru's Posts board.
 - **Threads:** quote links scroll to the quoted post, hovering one shows a
   preview, and every post lists its replies. Search within a thread, and go
@@ -68,7 +98,7 @@ on every desktop.
   a time, into a folder per thread (named by number or subject), with
   progress, retries, and a notification when done.
 - **Replying:** in the app on LynxChan sites (with their captcha). On
-  4chan, Lainchan and 8kun, write your reply in Channex and continue on
+  4chan, Lainchan, Sushichan, Wizchan and 8kun, write your reply in Channex and continue on
   the site, whose captcha only works there.
 - **Appearance:** Iris Dark, Iris Light, or your desktop's own colors and
   accent; any accent color; five classic imageboard skins (Yotsuba, Yotsuba B,
@@ -87,8 +117,8 @@ on every desktop.
 
 - **Windows** builds are the last item on the [roadmap](ROADMAP.md). Linux is
   the main platform.
-- **8chan.moe** isn't supported: its API now blocks apps that aren't
-  web browsers.
+- **8chan.moe** is available through the web view. Its proof-of-work
+  check prevents native API support and may also limit web access.
 
 ## Installing
 
@@ -117,8 +147,8 @@ its own Qt and uses the system's OpenGL and Wayland libraries. On Fedora, H.264 
 | Package | Command | Needs |
 |---|---|---|
 | Arch | `cd packaging/arch && makepkg -si` | base-devel |
-| Debian | `packaging/debian/build-deb.sh` | `build-essential dpkg-dev debhelper cargo rustc pkgconf cmake ca-certificates qt6-base-dev qt6-declarative-dev qt6-multimedia-dev qt6-svg-dev desktop-file-utils` |
-| Fedora | `packaging/fedora/build-rpm.sh` | `rpm-build cargo rust gcc-c++ cmake make tar gzip qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtmultimedia-devel qt6-qtsvg-devel desktop-file-utils` |
+| Debian | `packaging/debian/build-deb.sh` | `build-essential dpkg-dev debhelper cargo rustc pkgconf cmake ca-certificates qt6-base-dev qt6-declarative-dev qt6-multimedia-dev qt6-svg-dev qt6-webengine-dev desktop-file-utils` |
+| Fedora | `packaging/fedora/build-rpm.sh` | `rpm-build cargo rust gcc-c++ cmake make tar gzip qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtmultimedia-devel qt6-qtsvg-devel qt6-qtwebengine-devel desktop-file-utils` |
 | AppImage | `packaging/appimage/build-appimage.sh` | the Fedora packages above, `patchelf` and `curl`; downloads linuxdeploy |
 
 The Debian and Fedora scripts write to `dist/`. Fedora also produces a
@@ -128,6 +158,11 @@ package picks up that distribution’s system libraries. The release workflow
 produces x86-64 binaries.
 
 ## Building
+
+The embedded browser is enabled when pkg-config finds Qt6WebEngineQuick
+at build time. Install Qt WebEngine and its QML module for in-app browsing.
+Builds without it open web entries in the system browser. Set
+`CHANNEX_NO_WEBENGINE=1` to build without the embedded browser.
 
 Requires Rust 1.88+, a C++ compiler, Qt 6.8+ (Base, Declarative, Multimedia
 and SVG) and CMake (for the TLS library).

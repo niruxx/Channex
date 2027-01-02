@@ -4,9 +4,10 @@ use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use channex_core::data::adapters::fetch_catalog_with_query;
+use channex_core::data::adapters::{booru, fetch_catalog};
 use channex_core::data::catalog::{SortMode, filter_and_sort};
-use channex_core::data::model::{BooruTagCategory, Post, Schema, Site, Thread};
+use channex_core::data::http::FetchError;
+use channex_core::data::model::{BooruApi, BooruTagCategory, Post, Schema, Site, Thread};
 use channex_core::data::store::Bookmark;
 use channex_core::engine::runtime;
 use channex_core::engine::state::{Event, now_ms};
@@ -43,6 +44,8 @@ pub struct CatalogRust {
     pub(crate) total: i32,
     pub(crate) query: QString,
     pub(crate) sort: QString,
+    pub(crate) page: i32,
+    pub(crate) has_next: bool,
     pub(crate) rating: QString,
     pub(crate) tag_type: QString,
 
@@ -68,6 +71,8 @@ impl Default for CatalogRust {
             total: 0,
             query: QString::default(),
             sort: QString::from(SortMode::default().id()),
+            page: 1,
+            has_next: false,
             rating: QString::default(),
             tag_type: QString::default(),
             info: None,
@@ -103,12 +108,20 @@ impl ffi::Catalog {
     pub fn open(mut self: Pin<&mut Self>, site: &QString, board: &QString, query: &QString) {
         let info = state().site(&site.to_string());
         let missing = info.is_none();
+        if info.as_ref().is_some_and(|s| s.schema == Schema::Booru)
+            && self.sort.to_string() == "images"
+        {
+            self.as_mut().rust_mut().sort = QString::from("bump");
+            self.as_mut().sort_changed();
+        }
         {
             let mut rust = self.as_mut().rust_mut();
             rust.info = info;
             rust.posts = Arc::default();
             rust.searched = String::new();
         }
+        self.as_mut().set_page(1);
+        self.as_mut().set_has_next(false);
         self.as_mut().set_site(site.clone());
         self.as_mut().set_board(board.clone());
         self.as_mut().rust_mut().query = query.clone();
@@ -127,7 +140,32 @@ impl ffi::Catalog {
         }
     }
 
-    pub fn refresh(mut self: Pin<&mut Self>) {
+    pub fn refresh(self: Pin<&mut Self>) {
+        let page = if self.query.to_string().trim() == self.searched {
+            self.page
+        } else {
+            1
+        };
+        self.fetch_page(page);
+    }
+
+    pub fn change_page(self: Pin<&mut Self>, direction: i32) {
+        if self.loading || self.info.as_ref().is_none_or(|s| s.schema != Schema::Booru) {
+            return;
+        }
+        let page = match direction {
+            -1 if self.page > 1 => self.page - 1,
+            1 if self.has_next => self.page + 1,
+            _ => return,
+        };
+        if self.query.to_string().trim() == self.searched {
+            self.fetch_page(page);
+        } else {
+            self.fetch_page(1);
+        }
+    }
+
+    fn fetch_page(mut self: Pin<&mut Self>, page: i32) {
         let Some(site) = self.info.clone() else {
             return;
         };
@@ -140,9 +178,19 @@ impl ffi::Catalog {
         let rating = self.rating.to_string();
         let mut query = searched.clone();
         if !rating.is_empty() {
-            query = format!("{query} rating:{rating}").trim().to_owned();
+            query = if site.booru_api == BooruApi::Philomena {
+                if query.is_empty() {
+                    rating
+                } else {
+                    format!("({query}), {rating}")
+                }
+            } else {
+                format!("{query} rating:{rating}").trim().to_owned()
+            };
         }
 
+        let sort = SortMode::from_id(&self.sort.to_string());
+        let category = tag_category(&self.tag_type.to_string());
         self.as_mut().set_loading(true);
         self.as_mut().set_error(QString::default());
         let thread = self.qt_thread();
@@ -153,35 +201,77 @@ impl ffi::Catalog {
             old.abort();
         }
         rust.request = Some(runtime::spawn(async move {
-            let result = fetch_catalog_with_query(&state().http(), &site, &board, &query).await;
+            let client = state().http();
+            let result = if site.schema == Schema::Booru {
+                let url = booru::search_url(&site, &query, page as u32, sort, category);
+                client
+                    .get_json(&url)
+                    .await
+                    .and_then(|v| booru::parse_catalog(&site, &v))
+            } else {
+                fetch_catalog(&client, &site, &board).await
+            };
             match &result {
                 Ok(posts) if site.schema != Schema::Booru => {
                     state().note_catalog(&site.id, &board, posts);
                 }
                 _ => {}
             }
-            let result = result.map(Arc::new).map_err(|e| e.to_string());
+            let result = result.map(Arc::new).map_err(|e| match e {
+                FetchError::Status { status: 422, .. }
+                    if site.schema == Schema::Booru && site.booru_api == BooruApi::Danbooru =>
+                {
+                    "Danbooru rejected this search. Try fewer tags or filters.".to_owned()
+                }
+                _ => e.to_string(),
+            });
             let _ = thread.queue(move |catalog| {
                 if catalog.serial == serial {
-                    catalog.finish(result, searched);
+                    catalog.finish(result, searched, page);
                 }
             });
         }));
     }
 
-    fn finish(mut self: Pin<&mut Self>, result: Result<Arc<Vec<Post>>, String>, searched: String) {
+    fn finish(
+        mut self: Pin<&mut Self>,
+        result: Result<Arc<Vec<Post>>, String>,
+        searched: String,
+        page: i32,
+    ) {
         self.as_mut().set_loading(false);
         match result {
             Ok(posts) => {
                 let info = self.info.clone();
                 if let Some(site) = info.filter(|s| s.schema == Schema::Booru) {
+                    if page > self.page && posts.is_empty() {
+                        self.set_has_next(false);
+                        return;
+                    }
+                    self.as_mut()
+                        .set_has_next(posts.len() >= booru::page_size(&site));
                     *BOORU_POSTS.lock().unwrap() = (site.id, posts.to_vec());
                 }
-                let new_search = self.searched != searched;
+                let new_search =
+                    self.searched != searched || self.page != page || self.posts.is_empty();
+                self.as_mut().set_page(page);
                 let mut rust = self.as_mut().rust_mut();
                 rust.posts = posts;
                 rust.searched = searched;
                 self.show(new_search);
+            }
+            Err(reason)
+                if page == 1
+                    && self
+                        .info
+                        .as_ref()
+                        .is_some_and(|s| s.schema == Schema::Booru) =>
+            {
+                self.as_mut().rust_mut().posts = Arc::default();
+                self.as_mut().set_has_next(false);
+                self.as_mut().set_page(1);
+                self.as_mut().show(true);
+                self.set_error(QString::from(&reason));
             }
             Err(reason) if self.posts.is_empty() => self.set_error(QString::from(&reason)),
             Err(reason) => self.refresh_failed(QString::from(&reason)),
@@ -202,20 +292,16 @@ impl ffi::Catalog {
                 } else {
                     typed
                 };
-                let sort = SortMode::from_id(&self.sort.to_string());
-                let tag_type = tag_category(&self.tag_type.to_string());
+                let sort = if site.schema == Schema::Booru {
+                    SortMode::Bump
+                } else {
+                    SortMode::from_id(&self.sort.to_string())
+                };
                 let board = self.board.to_string();
                 state().read(|data| {
                     filter_and_sort(&self.posts, query, sort)
                         .into_iter()
                         .map(|i| &self.posts[i])
-                        .filter(|post| {
-                            tag_type.is_none_or(|kind| {
-                                post.tag_categories
-                                    .get(&kind)
-                                    .is_some_and(|t| !t.is_empty())
-                            })
-                        })
                         .map(|post| {
                             let bookmarked = data.is_bookmarked(&site.id, &board, &post.thread_id);
                             CatalogRow::new(site, post, bookmarked)
@@ -241,7 +327,15 @@ impl ffi::Catalog {
         if self.sort != sort {
             self.as_mut().rust_mut().sort = sort;
             self.as_mut().sort_changed();
-            self.show(true);
+            if self
+                .info
+                .as_ref()
+                .is_some_and(|s| s.schema == Schema::Booru)
+            {
+                self.fetch_page(1);
+            } else {
+                self.show(true);
+            }
         }
     }
 
@@ -249,7 +343,7 @@ impl ffi::Catalog {
         if self.rating != rating {
             self.as_mut().rust_mut().rating = rating;
             self.as_mut().rating_changed();
-            self.refresh();
+            self.fetch_page(1);
         }
     }
 
@@ -257,7 +351,7 @@ impl ffi::Catalog {
         if self.tag_type != tag_type {
             self.as_mut().rust_mut().tag_type = tag_type;
             self.as_mut().tag_type_changed();
-            self.show(true);
+            self.fetch_page(1);
         }
     }
 

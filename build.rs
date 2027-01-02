@@ -40,7 +40,14 @@ fn main() {
         .flat_map(|extension| files("cpp", extension))
         .filter(|path| dev || !is_dev_driver(path));
 
-    let qt_modules = [
+    // Web views are optional on distributions without Qt WebEngine.
+    println!("cargo::rerun-if-env-changed=CHANNEX_NO_WEBENGINE");
+    let web = std::env::var_os("CHANNEX_NO_WEBENGINE").is_none()
+        && std::process::Command::new("pkg-config")
+            .args(["--exists", "Qt6WebEngineQuick"])
+            .status()
+            .is_ok_and(|s| s.success());
+    let mut qt_modules = vec![
         "DBus",
         "Multimedia",
         "Network",
@@ -49,18 +56,24 @@ fn main() {
         "Svg",
         "Widgets",
     ];
+    if web {
+        qt_modules.push("WebEngineQuick");
+    }
     let mut builder = CxxQtBuilder::new_qml_module(module)
         .files(["src/ffi.rs", "src/native.rs"])
         .cpp_files(native)
         .include_dir("cpp")
         .qrc("resources.qrc");
-    for name in qt_modules {
+    for &name in &qt_modules {
         builder = builder.qt_module(name);
     }
 
     // SAFETY: only adds a macro that our own sources look for.
     let builder = unsafe {
         builder.cc_builder(move |cc| {
+            if web {
+                cc.define("CHANNEX_WEBENGINE", None);
+            }
             if dev {
                 cc.define("CHANNEX_DEV", None);
             }

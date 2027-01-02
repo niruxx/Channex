@@ -16,8 +16,22 @@ pub enum Schema {
     Yotsuba,
     /// The LynxChan engine.
     Lynxchan,
+    Jschan,
+    Makaba,
     /// Tag-based imageboard APIs (Danbooru, Gelbooru, Moebooru).
     Booru,
+}
+
+/// API family for tag-based sites, independent of the user-selected name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BooruApi {
+    #[default]
+    Danbooru,
+    Dapi,
+    Moebooru,
+    Philomena,
+    E621,
 }
 
 /// Where a Yotsuba-style site keeps its media files.
@@ -26,6 +40,8 @@ pub enum Schema {
 pub enum MediaLayout {
     /// `<media>/<board>/<tim><ext>` (4chan's CDN).
     FlatCdn,
+    /// /thread/ pages and per-board src and thumb directories.
+    ThreadDirs,
     /// `<media>/file_store/<tim><ext>` (8kun).
     FileStore,
     /// `<media>/<board>/src/<tim><ext>` (vichan/Lainchan default).
@@ -71,6 +87,7 @@ pub struct Site {
     pub id: String,
     pub name: String,
     pub schema: Schema,
+    pub booru_api: BooruApi,
     pub media_layout: MediaLayout,
     /// Base URL for JSON API requests.
     pub api_origin: String,
@@ -122,6 +139,8 @@ pub struct Post {
     pub subject: String,
     /// Booru content rating (for example `s`, `q`, or `e`).
     pub rating: String,
+    /// Signed votes on boorus. Threaded boards use reply_count instead.
+    pub score: Option<i64>,
     /// Tag-type groups supplied by APIs that expose them.
     pub tag_categories: HashMap<BooruTagCategory, Vec<String>>,
     /// Creation time, Unix milliseconds.
